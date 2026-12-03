@@ -1309,8 +1309,9 @@ function bakersBase() {
   if (!(recipe.category === 'אפייה' || (recipe.tags || []).includes('לחם'))) return 0;
   let tot = 0;
   (recipe.ingredients || []).forEach(i => {
-    const n = `${i.display_name || i.name || ''} ${i.note || ''}`;
-    if (/קמח|סולת/.test(n) && !/קימוח|לקמח|לאבק|לפיזור/.test(n) && isWeightUnit(i.unit) && i.amount) tot += toGrams(i);
+    const name = i.display_name || i.name || '';
+    const all = `${name} ${i.note || ''}`;
+    if (/קמח|סולת/.test(name) && !/קימוח|לאבק|לפיזור/.test(all) && isWeightUnit(i.unit) && i.amount) tot += toGrams(i);
   });
   return tot >= 100 ? tot : 0;
 }
@@ -1571,6 +1572,10 @@ function toggleDone(sid) {
 }
 
 function resetBake() {
+  Object.keys(timers).forEach(tid => delete timers[tid]);
+  saveTimers();
+  Object.keys(timerDefs).forEach(paintTimer);
+  renderBubbles();
   progress = emptyProgress(ratio);
   saveProgress();
   renderIngredients();
@@ -1721,6 +1726,7 @@ let timerTick = null;
 function saveTimers() { try { localStorage.setItem(TKEY, JSON.stringify(timers)); } catch {} }
 function restoreTimers() {
   let saved = {};
+  const missed = [];
   try { saved = JSON.parse(localStorage.getItem(TKEY) || '{}'); } catch {}
   const now = Date.now();
   for (const [tid, t] of Object.entries(saved)) {
@@ -1728,9 +1734,9 @@ function restoreTimers() {
     if (t.running && t.endAt <= now) {
       // Finished while the page was closed — keep it only if recent.
       if (now - t.endAt > 6 * 3600e3) continue;
-      timers[tid] = { remainMs: 0, running: false, done: true, endAt: null };
-      showToast(`⏰ ${timerDefs[tid].label} הסתיים בזמן שלא היית כאן`, 'לשלב', () => focusStep(timerDefs[tid].sid));
-    } else if (t.running || (t.remainMs > 0 && now - (t.pausedAt || now) < 12 * 3600e3) || t.done) {
+      timers[tid] = { remainMs: 0, running: false, done: true, endAt: null, doneAt: t.endAt };
+      missed.push(tid);
+    } else if (t.running || (!t.done && t.remainMs > 0 && now - (t.pausedAt || now) < 12 * 3600e3) || (t.done && now - (t.doneAt || 0) < 3 * 3600e3)) {
       timers[tid] = t;
     }
   }
@@ -1738,6 +1744,10 @@ function restoreTimers() {
   Object.keys(timerDefs).forEach(paintTimer);
   ensureTick();
   renderBubbles();
+  if (missed.length) {
+    const tid = missed[0];
+    setTimeout(() => showToast(`⏰ ${timerDefs[tid].label} הסתיים בזמן שלא היית כאן`, 'לשלב', () => focusStep(timerDefs[tid].sid), 10000), 50);
+  }
 }
 
 function timerBlockHtml(tid, totalSec, label) {
@@ -1787,7 +1797,7 @@ function ensureTick() {
     for (const [tid, t] of Object.entries(timers)) {
       if (!t.running) continue;
       if (t.endAt <= Date.now()) {
-        timers[tid] = { endAt: null, remainMs: 0, running: false, done: true };
+        timers[tid] = { endAt: null, remainMs: 0, running: false, done: true, doneAt: Date.now() };
         saveTimers();
         onTimerDone(tid);
       } else any = true;
