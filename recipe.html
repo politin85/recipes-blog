@@ -394,6 +394,7 @@
     .step-text {
       font-size:.95rem; color:var(--ink-light); line-height:var(--leading-relaxed);
       overflow-wrap: break-word; word-wrap: break-word; max-width: 100%;
+      white-space: pre-line;
     }
     .step-text strong { color:var(--ink); font-weight:700; }
 
@@ -708,6 +709,165 @@
       margin-top: var(--space-3);
       text-align: center;
     }
+
+    /* ═══ Ported from the sourdough app recipe page ═══ */
+    /* Hero actions */
+    .hero-actions { margin-top: 1.25rem; display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .hero-btn {
+      background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.3); color: var(--white);
+      border-radius: 50px; padding: var(--space-2) var(--space-5); font-family: var(--font-body);
+      font-size: .88rem; cursor: pointer; transition: all .2s; min-height: 40px;
+    }
+    .hero-btn:hover, .hero-btn.on { background: rgba(255,255,255,.25); }
+    .hero-btn.pop { animation: pop .35s ease; }
+    @keyframes pop { 40% { transform: scale(1.12); } }
+
+    /* Servings stepper */
+    .servings-ctrl { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-5); padding-bottom: var(--space-4); border-bottom: 1px solid var(--sand); }
+    .serv-stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--sand-dark); border-radius: 50px; overflow: hidden; }
+    .serv-step { width: 36px; height: 36px; border: none; background: transparent; font-size: 1.2rem; color: var(--terracotta); cursor: pointer; font-family: var(--font-body); }
+    .serv-step:hover { background: var(--terracotta-pale); }
+    .serv-val { min-width: 2.2em; text-align: center; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .serv-val.bump { animation: pop .3s ease; }
+    .servings-multipliers { margin-inline-start: auto; }
+
+    /* Ingredients checklist */
+    .ing-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+    .ing-head .card-heading { flex: 1; }
+    .ing-count { font-family: var(--font-body); font-size: .8rem; font-weight: 500; color: var(--ink-muted); font-variant-numeric: tabular-nums; margin-inline-start: .35rem; }
+    .ing-all-btn { background: none; border: none; color: var(--terracotta); font-family: var(--font-body); font-size: .82rem; font-weight: 600; cursor: pointer; padding: .3rem .2rem; white-space: nowrap; }
+    .ingredient-item { align-items: center; justify-content: flex-start; gap: var(--space-3); }
+    .ing-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .ing-note { display: block; margin: 2px 0 0; }
+    .check-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--sand-dark); flex-shrink: 0; position: relative; transition: background .2s, border-color .2s; }
+    .ingredient-item.checked { opacity: 1; }
+    .ingredient-item.checked .check-dot { background: var(--terracotta); border-color: var(--terracotta); animation: pop .3s ease; }
+    .ingredient-item.checked .check-dot::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--white); font-size: .75rem; font-weight: 700; }
+    .ingredient-item.checked .ing-name, .ingredient-item.checked .ing-amount { color: var(--ink-muted); opacity: .6; }
+    .ingredient-item:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 1px; }
+    .ing-amount b { font-weight: 700; color: var(--ink); font-size: .98rem; font-variant-numeric: tabular-nums; }
+    .ing-amount small { font-size: .78rem; color: var(--ink-muted); }
+    .ing-pct { width: 3.4em; text-align: left; font-size: .8rem; color: var(--olive); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .ing-cols { display: flex; gap: var(--space-3); font-size: .7rem; color: var(--ink-muted); padding: 0 var(--space-2) var(--space-1); margin: 0 -.5rem; }
+    .ing-cols span:first-child { flex: 1; }
+    .ing-cols span:nth-child(3) { width: 3.4em; text-align: left; }
+    .tag { direction: rtl; }
+
+    /* Story pull quote */
+    .story-eyebrow { font-size: .78rem; font-weight: 600; color: var(--terracotta); letter-spacing: .02em; margin-bottom: var(--space-1); }
+    .story-quote-mark { font-family: Georgia, serif; font-size: 64px; line-height: 1; height: 34px; overflow: hidden; color: var(--terracotta); }
+    .story-pull { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.45; color: var(--ink); margin-bottom: var(--space-3); }
+
+    /* Steps */
+    .steps-progress { font-family: var(--font-body); font-size: .85rem; font-weight: 500; color: var(--ink-muted); margin-inline-start: .5rem; white-space: nowrap; }
+    .step-head-text { flex: 1; min-width: 0; }
+    .step-eyebrow { font-size: .75rem; font-weight: 600; color: var(--ink-muted); margin-bottom: 1px; }
+    .step-done-tag { display: none; color: var(--olive); }
+    .step.done .step-done-tag { display: inline; }
+    .step.done .step-eyebrow { color: var(--olive); }
+    .step.done .step-header-title { color: var(--ink-muted); }
+    .step-amt { color: var(--terracotta); font-weight: 500; font-size: .93em; }
+    .timer-label { font-size: .8rem; color: var(--ink-muted); }
+    .timer-btn { min-height: 40px; }
+    .timer-wrap[data-state="running"] .timer-progress-bar { background: var(--olive); }
+
+    /* Sticky CTA */
+    body { padding-bottom: 76px; }
+    .sticky-cta {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 990;
+      display: none; gap: var(--space-2); justify-content: center;
+      padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+      background: rgba(250,246,240,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--sand-dark);
+    }
+    .sticky-cta.visible { display: flex; }
+    .cta-primary { flex: 1; max-width: 360px; min-height: 50px; border: none; border-radius: 50px; background: var(--terracotta); color: var(--white); font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .cta-primary:hover { background: var(--terracotta-light); }
+    .cta-secondary { min-height: 50px; padding: 0 var(--space-5); border: 1.5px solid var(--sand-dark); border-radius: 50px; background: var(--white); color: var(--ink-light); font-family: var(--font-body); font-size: .95rem; cursor: pointer; }
+    @media (max-width: 380px) { .cta-label { display: none; } }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 88px; left: 50%; transform: translate(-50%, 20px); z-index: 1200;
+      background: var(--ink); color: var(--white); border-radius: 14px; padding: .7rem 1rem;
+      display: flex; gap: .8rem; align-items: center; font-size: .9rem; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; width: max-content; max-width: calc(100vw - 32px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast button { background: none; border: none; color: var(--sand); font-family: var(--font-body); font-weight: 600; font-size: .88rem; cursor: pointer; white-space: nowrap; text-decoration: underline; }
+
+    /* Floating timer bubbles */
+    .timer-bubbles { position: fixed; left: 14px; bottom: 90px; z-index: 995; display: flex; flex-direction: column-reverse; gap: 10px; }
+    .timer-bubble {
+      width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; position: relative;
+      background: rgba(255,255,255,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-md); display: grid; place-items: center; padding: 0;
+    }
+    .timer-bubble svg { position: absolute; inset: 2px; width: 60px; height: 60px; transform: rotate(-90deg); }
+    .timer-bubble .trk { fill: none; stroke: var(--sand); stroke-width: 4; }
+    .timer-bubble .arc { fill: none; stroke: var(--terracotta); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+    .timer-bubble span { position: relative; font-size: .72rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; direction: ltr; }
+    .timer-bubble.paused .arc { stroke: var(--ink-muted); }
+    .timer-bubble.done { background: var(--olive); animation: pop .6s ease 3; }
+    .timer-bubble.done span { color: var(--white); font-size: 1.2rem; }
+    .timer-bubble.done .arc, .timer-bubble.done .trk { display: none; }
+
+    /* Cook mode overlay */
+    .cook-overlay { position: fixed; inset: 0; z-index: 1100; background: var(--cream); display: none; flex-direction: column; }
+    .cook-overlay.show { display: flex; }
+    .cook-segments { display: flex; gap: 3px; padding: calc(10px + env(safe-area-inset-top)) var(--space-5) 0; }
+    .cook-segments span { flex: 1; height: 4px; border-radius: 2px; background: var(--sand-dark); }
+    .cook-segments span.done { background: var(--olive); }
+    .cook-segments span.cur { background: var(--terracotta); }
+    .cook-header { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); }
+    .cook-head-text { flex: 1; min-width: 0; }
+    .cook-title { font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cook-sub { font-size: .75rem; color: var(--ink-muted); }
+    .cook-round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--sand-dark); background: var(--white); font-size: 1.05rem; cursor: pointer; flex-shrink: 0; }
+    .cook-body { flex: 1; overflow-y: auto; padding: var(--space-2) var(--space-5) var(--space-8); max-width: 720px; width: 100%; margin: 0 auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+    .cook-body.enter { animation: cookIn .28s ease; }
+    @keyframes cookIn { from { opacity: 0; transform: translateX(-14px); } }
+    .cook-img { height: 230px; border-radius: 22px; overflow: hidden; margin-bottom: var(--space-4); }
+    .cook-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cook-eyebrow { font-size: .85rem; font-weight: 600; color: var(--terracotta); margin-bottom: var(--space-3); }
+    .cook-text.step-text { font-size: 1.3rem; line-height: 1.65; color: var(--ink); font-weight: 400; }
+    .cook-body .timer-time { font-size: 2rem; }
+    .cook-body .timer-btn { min-height: 48px; font-size: .95rem; padding: 0 var(--space-6); }
+    .cook-read { margin-top: var(--space-5); min-height: 44px; font-size: .9rem; }
+    .cook-nav { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom)); max-width: 720px; width: 100%; margin: 0 auto; }
+    .cook-prev, .cook-next { min-height: 58px; border-radius: 50px; font-family: var(--font-body); font-size: 1.05rem; font-weight: 600; cursor: pointer; }
+    .cook-prev { flex: 1; border: 1.5px solid var(--sand-dark); background: var(--white); color: var(--ink); }
+    .cook-prev:disabled { opacity: .35; cursor: default; }
+    .cook-next { flex: 2; border: none; background: var(--terracotta); color: var(--white); }
+    .cook-ing-sheet { display: none; position: absolute; inset: auto 0 0 0; max-height: 72%; overflow-y: auto; z-index: 2; background: var(--white);
+      border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(44,31,20,.2); padding: var(--space-5) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom)); }
+    .cook-overlay.ing-open .cook-ing-sheet { display: block; animation: sheetUp .25s ease; }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+    .cook-ing-head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+    .cook-ing-head span { color: var(--ink-muted); font-size: .85rem; flex: 1; }
+    .cook-ing-close { background: none; border: none; color: var(--terracotta); font-family: var(--font-body); font-weight: 600; cursor: pointer; font-size: .9rem; }
+
+    /* Finished modal + confetti */
+    .finish-modal { position: fixed; inset: 0; z-index: 1300; background: rgba(44,31,20,.45); display: none; align-items: center; justify-content: center; padding: var(--space-5); }
+    .finish-modal.show { display: flex; }
+    .finish-card { background: var(--white); border-radius: 28px; max-width: 380px; width: 100%; padding: var(--space-8) var(--space-6) var(--space-5); text-align: center; box-shadow: var(--shadow-lg); animation: pop .4s ease; }
+    .finish-emoji { font-size: 3.2rem; margin-bottom: var(--space-2); }
+    .finish-card h2 { font-family: var(--font-display); font-size: 1.7rem; color: var(--ink); margin-bottom: var(--space-2); }
+    .finish-sub { color: var(--ink-light); line-height: 1.6; margin-bottom: var(--space-5); }
+    .finish-primary { width: 100%; min-height: 52px; border: none; border-radius: 50px; background: var(--terracotta); color: var(--white); font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .finish-close { margin-top: var(--space-2); background: none; border: none; color: var(--ink-muted); font-family: var(--font-body); font-size: .95rem; cursor: pointer; padding: var(--space-3); }
+    .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1400; overflow: hidden; }
+    .confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall 2.6s ease-in forwards; }
+    @keyframes fall { to { top: 105%; transform: rotate(720deg) translateX(40px); opacity: .9; } }
+
+    /* Related: cooked badge */
+    .related-img { position: relative; }
+    .related-cooked { position: absolute; top: 8px; right: 8px; background: var(--olive); color: var(--white); font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 50px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -742,15 +902,23 @@
       <!-- Ingredients -->
       <div class="card">
         <div class="servings-ctrl">
-          <input type="number" id="serv-val" class="servings-input" min="1" value="1" />
+          <span class="servings-label">כמות</span>
+          <div class="serv-stepper">
+            <button class="serv-step" onclick="stepServings(-1)" aria-label="פחות מנות">−</button>
+            <span class="serv-val" id="serv-val" aria-live="polite">1</span>
+            <button class="serv-step" onclick="stepServings(1)" aria-label="יותר מנות">+</button>
+          </div>
           <span class="servings-label">מנות</span>
-          <div class="servings-multipliers">
-            <button class="mult-btn" id="mult-half" onclick="setServingsMult('half')">½x</button>
-            <button class="mult-btn" id="mult-one"  onclick="setServingsMult('one')">1x</button>
-            <button class="mult-btn" id="mult-two"  onclick="setServingsMult('two')">2x</button>
+          <div class="servings-multipliers" dir="ltr">
+            <button class="mult-btn" id="mult-half" onclick="setRatio(0.5)">½×</button>
+            <button class="mult-btn" id="mult-one"  onclick="setRatio(1)">1×</button>
+            <button class="mult-btn" id="mult-two"  onclick="setRatio(2)">2×</button>
           </div>
         </div>
-        <h2 class="card-heading">מרכיבים</h2>
+        <div class="ing-head">
+          <h2 class="card-heading">מרכיבים <span class="ing-count" id="ing-count"></span></h2>
+          <button class="ing-all-btn" id="ing-all-btn" onclick="toggleAllIngredients()">סמן הכל</button>
+        </div>
         <ul class="ingredient-list" id="ingredient-list"></ul>
       </div>
 
@@ -780,17 +948,13 @@
       <!-- Steps -->
       <section id="steps-section">
         <div class="steps-header">
-          <h2 class="steps-title">הוראות הכנה</h2>
+          <h2 class="steps-title">הוראות הכנה <span class="steps-progress" id="steps-progress"></span></h2>
           <div class="steps-controls">
             <div class="steps-controls-row">
               <button class="open-all-btn" id="open-all-btn" onclick="toggleAllSteps()">סגור את כל הצעדים</button>
-              <button class="cooking-toggle" id="cooking-toggle" onclick="toggleCookingMode()">👨‍🍳 מצב בישול</button>
+              <button class="cooking-toggle" id="cooking-toggle" onclick="openCookMode()">👨‍🍳 מצב בישול צעד-אחר-צעד</button>
             </div>
           </div>
-        </div>
-        <div class="cooking-bar" id="cooking-bar">
-          <div class="cooking-bar-label" id="cooking-bar-label">שלב 1 מתוך 1</div>
-          <div class="cooking-track"><div class="cooking-fill" id="cooking-fill" style="width:0%"></div></div>
         </div>
         <div id="steps-list"></div>
       </section>
@@ -835,6 +999,47 @@
   <p>מתכונים מחושבים &nbsp;|&nbsp; המטבח פוגש טכנולוגיה &nbsp;|&nbsp; ניר פוליטי &nbsp;© 2026</p>
 </footer>
 
+<!-- Floating timers, toast, sticky CTA -->
+<div class="timer-bubbles" id="timer-bubbles" aria-live="off"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sticky-cta" id="sticky-cta">
+  <button class="cta-primary" onclick="openCookMode()">👨‍🍳 מצב בישול</button>
+  <button class="cta-secondary" onclick="shareRecipe()" aria-label="שתף">↗ <span class="cta-label">שתף</span></button>
+</div>
+
+<!-- Cook mode overlay -->
+<div class="cook-overlay" id="cook-overlay" role="dialog" aria-modal="true" aria-label="מצב בישול" aria-hidden="true">
+  <div class="cook-segments" id="cook-segments"></div>
+  <div class="cook-header">
+    <div class="cook-head-text">
+      <div class="cook-title" id="cook-title"></div>
+      <div class="cook-sub">מצב בישול <span id="cook-wake">· ☀️ המסך נשאר דולק</span></div>
+    </div>
+    <button class="cook-round" onclick="toggleCookIngredients()" aria-label="מרכיבים">🧾</button>
+    <button class="cook-round" onclick="closeCookMode()" aria-label="יציאה ממצב בישול">✕</button>
+  </div>
+  <div class="cook-ing-sheet">
+    <div class="cook-ing-head"><strong>מרכיבים</strong> <span id="cook-servings"></span><button class="cook-ing-close" onclick="toggleCookIngredients()">סגור</button></div>
+    <ul class="ingredient-list" id="cook-ing-list"></ul>
+  </div>
+  <div class="cook-body" id="cook-body"></div>
+  <div class="cook-nav">
+    <button class="cook-prev" id="cook-prev" onclick="cookPrev()">‹ הקודם</button>
+    <button class="cook-next" id="cook-next" onclick="cookNext()">הבא ›</button>
+  </div>
+</div>
+
+<!-- Finished modal -->
+<div class="finish-modal" id="finish-modal" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+  <div class="finish-card">
+    <div class="finish-emoji" aria-hidden="true">🍽️</div>
+    <h2 id="finish-title">כל הכבוד, הכנת את זה!</h2>
+    <p class="finish-sub"></p>
+    <button class="finish-primary" onclick="closeFinish(true)">📝 הוסף הערה לפעם הבאה</button>
+    <button class="finish-close" onclick="closeFinish(false)">סגור</button>
+  </div>
+</div>
+
 <script src="config.js?v=1"></script>
 <script>
 const API = CONFIG.API;
@@ -855,16 +1060,33 @@ const CATEGORY_EMOJI = {
 
 let recipe = null;
 let baseServings = 1;
-let currentServings = 1;
-const timers = {};
+let ratio = 1;
 const stepOriginals = {};
 let selectedVoice = localStorage.getItem('ttsVoice') || 'he-IL-Wavenet-A';
 let selectedSound = localStorage.getItem('timerSound') || 'bell';
+let cookAutoRead  = localStorage.getItem('cookAutoRead') === '1';
 const stepAudios = {}; // sid → { audio: Audio, state: 'idle'|'playing'|'paused' }
+
+// ── Saved progress (per recipe) ───────────────────────────────────────────────
+
+const id   = new URLSearchParams(location.search).get('id');
+const PKEY = `recipeProgress.${id}`;
+const TKEY = `recipeTimers.${id}`;
+function emptyProgress(r) { return { ratio: r || 1, checked: [], done: [], closed: [], cookIdx: null }; }
+function loadProgress() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PKEY) || 'null');
+    if (p && typeof p === 'object') return { ...emptyProgress(), ...p };
+  } catch {}
+  return emptyProgress();
+}
+let progress = loadProgress();
+function saveProgress() { try { localStorage.setItem(PKEY, JSON.stringify(progress)); } catch {} }
+const isDone = sid => progress.done.includes(sid);
+const isOpen = sid => !progress.closed.includes(sid);
 
 // ── Fetch & init ──────────────────────────────────────────────────────────────
 
-const id = new URLSearchParams(location.search).get('id');
 if (!id) {
   document.getElementById('page-loading').style.display = 'none';
   document.getElementById('page-error').style.display = 'block';
@@ -876,10 +1098,11 @@ if (!id) {
       document.title = `${recipe.title} | מתכונים מחושבים`;
       setOGTags(recipe);
       baseServings = recipe.servings || 1;
-      currentServings = baseServings;
+      ratio = progress.ratio > 0 ? progress.ratio : 1;
       renderHero();
       updateFavBtn();
       renderStory();
+      renderServings();
       renderIngredients();
       renderTags();
       renderSteps();
@@ -888,15 +1111,16 @@ if (!id) {
       fetchAndRenderNutrition(id);
       document.getElementById('page-loading').style.display = 'none';
       document.getElementById('page-content').style.display = 'block';
-      document.getElementById('serv-val').value = currentServings;
+      if ((recipe.steps || []).length) document.getElementById('sticky-cta').classList.add('visible');
       initScrollTitle();
+      restoreTimers();
+      resumeIfInProgress();
       const dvs = document.getElementById('drawer-voice-select');
-      if (dvs) { dvs.value = selectedVoice; dvs.addEventListener('change', e => { selectedVoice = e.target.value; localStorage.setItem('ttsVoice', selectedVoice); }); }
+      if (dvs) { dvs.value = selectedVoice; dvs.addEventListener('change', e => { selectedVoice = e.target.value; localStorage.setItem('ttsVoice', selectedVoice); resetAllAudio(); }); }
       const dss = document.getElementById('drawer-sound-select');
       if (dss) { dss.value = selectedSound; dss.addEventListener('change', e => { selectedSound = e.target.value; localStorage.setItem('timerSound', selectedSound); }); }
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
-      }
+      const dar = document.getElementById('drawer-autoread');
+      if (dar) { dar.checked = cookAutoRead; dar.addEventListener('change', e => { cookAutoRead = e.target.checked; localStorage.setItem('cookAutoRead', cookAutoRead ? '1' : '0'); }); }
     })
     .catch(() => {
       document.getElementById('page-loading').style.display = 'none';
@@ -904,24 +1128,87 @@ if (!id) {
     });
 }
 
-// ── Favorites ─────────────────────────────────────────────────────────────────
+function resumeIfInProgress() {
+  const steps = recipe.steps || [];
+  if (!progress.done.length || progress.done.length >= steps.length) return;
+  const next = steps.find(s => !isDone(s.id));
+  if (!next) return;
+  setOpen(next.id, true);
+  paintSteps();
+  setTimeout(() => scrollToStep(next.id), 350);
+  showToast(`ממשיכים מאיפה שעצרת · שלב ${next.step_order}`, 'להתחיל מחדש', () => resetBake());
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+
+let toastTimer = null;
+function showToast(text, actionLabel, action, ms = 6000) {
+  const el = document.getElementById('toast');
+  el.innerHTML = `<span>${text}</span>${actionLabel ? `<button type="button">${actionLabel}</button>` : ''}`;
+  if (actionLabel) el.querySelector('button').onclick = () => { el.classList.remove('show'); action(); };
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ── Favorites & share ─────────────────────────────────────────────────────────
 
 function getFavorites() { return JSON.parse(localStorage.getItem('recipeFavorites') || '[]'); }
 function toggleFavRecipe() {
   const favs = getFavorites();
-  const id = recipe.id;
-  const idx = favs.indexOf(id);
-  if (idx >= 0) favs.splice(idx, 1); else favs.push(id);
+  const rid = recipe.id;
+  const idx = favs.indexOf(rid);
+  if (idx >= 0) favs.splice(idx, 1); else favs.push(rid);
   localStorage.setItem('recipeFavorites', JSON.stringify(favs));
   updateFavBtn();
+  const btn = document.getElementById('recipe-fav-btn');
+  btn?.classList.remove('pop'); void btn?.offsetWidth; btn?.classList.add('pop');
 }
 function updateFavBtn() {
   const btn = document.getElementById('recipe-fav-btn');
   if (!btn) return;
   const isFav = getFavorites().includes(recipe.id);
   btn.textContent = isFav ? '⭐ במועדפים' : '☆ הוסף למועדפים';
-  btn.style.background = isFav ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.12)';
+  btn.classList.toggle('on', isFav);
 }
+async function shareRecipe() {
+  const url = `${CONFIG.SITE_URL}/recipe.html?id=${recipe.id}`;
+  const text = `${recipe.title}${recipe.description ? '\n' + recipe.description : ''}\n— מתכונים מחושבים`;
+  if (navigator.share) { try { await navigator.share({ title: recipe.title, text, url }); } catch {} return; }
+  try { await navigator.clipboard.writeText(url); showToast('🔗 הקישור הועתק', null, null, 2500); }
+  catch { prompt('העתק את הקישור:', url); }
+}
+
+// ── Formatting helpers ────────────────────────────────────────────────────────
+
+const FRACS = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+function fracNum(n) {
+  const whole = Math.floor(n + 1e-9);
+  const frac = Math.round((n - whole) * 100) / 100;
+  if (!frac) return String(whole);
+  const g = FRACS[frac];
+  if (!g) return String(Math.round(n * 100) / 100);
+  return whole ? `${whole}${g}` : g;
+}
+function formatDuration(min) {
+  if (!min) return '';
+  if (min < 60) return `${min} דק'`;
+  return `${fracNum(Math.round(min / 15) / 4)} ש'`;
+}
+const RE_WEIGHT = /^(גרם|ג׳|ג'|גר'|מ״ל|מ"ל|מל)$/;
+const RE_SPOON  = /^(כף|כפות|כפית|כפיות|כוס|כוסות)/;
+const RE_BIG    = /^(ליטר|קילו|ק"ג|ק״ג)$/;
+function roundForUnit(n, unit) {
+  const u = (unit || '').trim();
+  if (RE_WEIGHT.test(u)) return n < 10 ? Math.max(0.5, Math.round(n * 2) / 2) : Math.round(n);
+  if (RE_SPOON.test(u) || RE_BIG.test(u)) return Math.max(0.25, Math.round(n * 4) / 4);
+  return Math.max(0.5, Math.round(n * 2) / 2);
+}
+function formatAmount(n, unit) {
+  if (!n || isNaN(n)) return '';
+  return fracNum(roundForUnit(n, unit));
+}
+const scaled = ing => ing.amount ? formatAmount(parseFloat(ing.amount) * ratio, ing.unit) : '';
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
 
@@ -937,6 +1224,14 @@ function renderHero() {
     const bgPosition = m ? `${m[1]}% ${m[2]}%` : 'center';
     heroBgStyle = `style="background: url('${imageUrl}') ${bgPosition}/cover no-repeat;"`;
   }
+  const stat = (label, value) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value">${value}</span></div>`;
+  const stats = [
+    recipe.prep_time ? stat('הכנה', formatDuration(recipe.prep_time)) : '',
+    recipe.cook_time ? stat('בישול/אפייה', formatDuration(recipe.cook_time)) : '',
+    totalMin ? stat('סה"כ', formatDuration(totalMin)) : '',
+    recipe.servings ? stat('מנות', recipe.servings) : '',
+    recipe.difficulty ? `<div class="stat"><span class="stat-label">קושי</span><span class="difficulty-pill ${DIFF_CLASS[recipe.difficulty]}">${DIFF_LABEL[recipe.difficulty]}</span></div>` : '',
+  ].filter(Boolean).join('<div class="stat-sep"></div>');
 
   document.getElementById('recipe-hero').innerHTML = `
     <div class="recipe-hero" ${heroBgStyle}>
@@ -945,40 +1240,10 @@ function renderHero() {
           ${recipe.category ? `<span class="recipe-category-tag">${recipe.category}</span>` : ''}
           <h1 class="recipe-title"><span class="hero-strip">${recipe.title}</span></h1>
           ${recipe.description ? `<p class="recipe-desc"><span class="hero-strip">${recipe.description}</span></p>` : ''}
-          <div class="recipe-stats">
-            ${recipe.prep_time ? `
-            <div class="stat">
-              <span class="stat-label">הכנה</span>
-              <span class="stat-value">${recipe.prep_time} דק'</span>
-            </div><div class="stat-sep"></div>` : ''}
-            ${recipe.cook_time ? `
-            <div class="stat">
-              <span class="stat-label">בישול/אפייה</span>
-              <span class="stat-value">${recipe.cook_time} דק'</span>
-            </div><div class="stat-sep"></div>` : ''}
-            ${totalMin ? `
-            <div class="stat">
-              <span class="stat-label">סה"כ</span>
-              <span class="stat-value">${totalMin} דק'</span>
-            </div><div class="stat-sep"></div>` : ''}
-            ${recipe.servings ? `
-            <div class="stat">
-              <span class="stat-label">מנות</span>
-              <span class="stat-value">${recipe.servings}</span>
-            </div>` : ''}
-            ${recipe.difficulty ? `
-            <div class="stat">
-              <span class="stat-label">קושי</span>
-              <span class="difficulty-pill ${DIFF_CLASS[recipe.difficulty]}">
-                ${DIFF_LABEL[recipe.difficulty]}
-              </span>
-            </div>` : ''}
-          </div>
-          <div style="margin-top:1.25rem">
-            <button id="recipe-fav-btn" onclick="toggleFavRecipe()"
-              style="background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);color:var(--white);border-radius:50px;padding:var(--space-2) var(--space-5);font-family:var(--font-body);font-size:.88rem;cursor:pointer;transition:all .2s">
-              ☆ הוסף למועדפים
-            </button>
+          <div class="recipe-stats">${stats}</div>
+          <div class="hero-actions">
+            <button id="recipe-fav-btn" class="hero-btn" onclick="toggleFavRecipe()">☆ הוסף למועדפים</button>
+            <button class="hero-btn" onclick="shareRecipe()">↗ שתף</button>
           </div>
         </div>
       </div>
@@ -989,70 +1254,118 @@ function renderHero() {
 
 function renderStory() {
   if (!recipe.story_text) return;
+  const t = recipe.story_text.trim();
+  const m = t.match(/^([^\n]{12,180}?[.!?])\s+([\s\S]+)$/);
+  const quote = m ? m[1] : '';
+  const rest  = m ? m[2] : t;
   document.getElementById('recipe-story').innerHTML = `
     <div class="story-outer">
       <div class="story-inner">
-        <p class="story-text">${recipe.story_text}</p>
+        <div class="story-eyebrow">הסיפור מאחורי המתכון</div>
+        ${quote ? `<div class="story-quote-mark" aria-hidden="true">”</div><p class="story-pull">${quote}</p>` : ''}
+        <p class="story-text">${rest}</p>
       </div>
     </div>`;
 }
 
+// ── Servings ─────────────────────────────────────────────────────────────────
+
+function currentServings() { return baseServings * ratio; }
+function renderServings() {
+  document.getElementById('serv-val').textContent = fracNum(Math.round(currentServings() * 4) / 4);
+  [['mult-half', 0.5], ['mult-one', 1], ['mult-two', 2]].forEach(([bid, r]) =>
+    document.getElementById(bid).classList.toggle('active', Math.abs(ratio - r) < 1e-6));
+  const cs = document.getElementById('cook-servings');
+  if (cs) cs.textContent = `ל-${fracNum(Math.round(currentServings() * 4) / 4)} מנות`;
+}
+function setRatio(r) {
+  ratio = Math.min(96 / baseServings, Math.max(0.5 / baseServings, r));
+  progress.ratio = ratio;
+  saveProgress();
+  renderServings();
+  renderIngredients();
+  updateStepTexts();
+  resetAllAudio();
+  const sv = document.getElementById('serv-val');
+  sv.classList.remove('bump'); void sv.offsetWidth; sv.classList.add('bump');
+}
+function setServingsMult(r) { setRatio(r); }
+function stepServings(dir) {
+  let s = currentServings();
+  if (dir > 0) s = s < 1 ? 1 : Math.floor(s + 1e-9) + 1;
+  else         s = s <= 1 ? 0.5 : Math.ceil(s - 1e-9) - 1;
+  setRatio(s / baseServings);
+}
+
 // ── Ingredients ──────────────────────────────────────────────────────────────
 
-function renderIngredients() {
-  const list = document.getElementById('ingredient-list');
-  list.innerHTML = (recipe.ingredients || []).map(ing => {
-    const ratio = currentServings / baseServings;
-    const amt = ing.amount ? formatAmount(parseFloat(ing.amount) * ratio) : '';
+function toGrams(ing) {
+  const a = parseFloat(ing.amount) || 0;
+  return RE_BIG.test((ing.unit || '').trim()) ? a * 1000 : a;
+}
+function isWeightUnit(u) { u = (u || '').trim(); return RE_WEIGHT.test(u) || RE_BIG.test(u); }
+// Baker's percentages: only for baking recipes with ≥100 g flour.
+function bakersBase() {
+  if (!(recipe.category === 'אפייה' || (recipe.tags || []).includes('לחם'))) return 0;
+  let tot = 0;
+  (recipe.ingredients || []).forEach(i => {
+    const name = i.display_name || i.name || '';
+    const all = `${name} ${i.note || ''}`;
+    if (/קמח|סולת/.test(name) && !/קימוח|לאבק|לפיזור/.test(all) && isWeightUnit(i.unit) && i.amount) tot += toGrams(i);
+  });
+  return tot >= 100 ? tot : 0;
+}
+function bakersPct(ing, base) {
+  if (!base || !ing.amount || !isWeightUnit(ing.unit)) return '';
+  const p = toGrams(ing) / base * 100;
+  return (p < 1 ? Math.round(p * 10) / 10 : Math.round(p)) + '%';
+}
+
+function ingredientListHtml() {
+  const base = bakersBase();
+  const items = (recipe.ingredients || []).map((ing, i) => {
+    const checked = progress.checked.includes(i);
+    const amt = scaled(ing);
     return `
-      <li class="ingredient-item" onclick="this.classList.toggle('checked')">
-        <span>
+      <li class="ingredient-item${checked ? ' checked' : ''}" role="checkbox" aria-checked="${checked}" tabindex="0"
+          onclick="toggleIngredient(${i})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleIngredient(${i})}">
+        <span class="check-dot" aria-hidden="true"></span>
+        <span class="ing-main">
           <span class="ing-name">${ing.display_name || ing.name}</span>
           ${ing.note ? `<span class="ing-note">${ing.note}</span>` : ''}
         </span>
-        <span class="ing-amount">${amt}${ing.unit ? ' ' + ing.unit : ''}</span>
+        <span class="ing-amount">${amt ? `<b>${amt}</b>` : ''}${ing.unit ? `${amt ? '&nbsp;' : ''}<small>${ing.unit}</small>` : ''}</span>
+        ${base ? `<span class="ing-pct">${bakersPct(ing, base)}</span>` : ''}
       </li>`;
   }).join('');
+  const cols = base ? `<li class="ing-cols" aria-hidden="true"><span></span><span>כמות</span><span title="אחוז מכמות הקמח">% אופה</span></li>` : '';
+  return cols + items;
 }
-
-function formatAmount(n) {
-  if (!n) return '';
-  const rounded = Math.round(n * 4) / 4;
-  const fracs = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
-  const whole = Math.floor(rounded);
-  const frac = rounded - whole;
-  if (frac === 0) return whole.toString();
-  if (whole === 0) return fracs[frac] || rounded.toFixed(2);
-  return whole + (fracs[frac] || '+' + frac.toFixed(2));
+function renderIngredients() {
+  const html = ingredientListHtml();
+  ['ingredient-list', 'cook-ing-list'].forEach(lid => { const el = document.getElementById(lid); if (el) el.innerHTML = html; });
+  const total = (recipe.ingredients || []).length;
+  const n = progress.checked.length;
+  document.getElementById('ing-count').textContent = total ? `${n}/${total}` : '';
+  document.getElementById('ing-all-btn').textContent = n >= total && total ? 'נקה סימונים' : 'סמן הכל';
 }
-
-// Servings controls
-document.getElementById('serv-val').addEventListener('change', () => {
-  const v = parseInt(document.getElementById('serv-val').value, 10);
-  if (v >= 1) { currentServings = v; updateServings(); }
-  else document.getElementById('serv-val').value = currentServings;
-});
-
-function setServingsMult(type) {
-  if      (type === 'half') currentServings = Math.max(1, Math.floor(currentServings / 2));
-  else if (type === 'one')  currentServings = baseServings;
-  else if (type === 'two')  currentServings = currentServings * 2;
-  document.getElementById('serv-val').value = currentServings;
-  updateServings();
-}
-
-function updateServings() {
-  document.getElementById('serv-val').value = currentServings;
+function toggleIngredient(i) {
+  const k = progress.checked.indexOf(i);
+  if (k >= 0) progress.checked.splice(k, 1); else progress.checked.push(i);
+  saveProgress();
   renderIngredients();
-  updateStepTexts();
+}
+function toggleAllIngredients() {
+  const total = (recipe.ingredients || []).length;
+  progress.checked = progress.checked.length >= total ? [] : [...Array(total).keys()];
+  saveProgress();
+  renderIngredients();
 }
 
 function updateStepTexts() {
   document.querySelectorAll('.step-text[data-sid]').forEach(el => {
     const sid = parseInt(el.dataset.sid, 10);
-    if (stepOriginals[sid] !== undefined) {
-      el.innerHTML = highlightIngredients(stepOriginals[sid]);
-    }
+    if (stepOriginals[sid] !== undefined) el.innerHTML = highlightIngredients(stepOriginals[sid]);
   });
 }
 
@@ -1062,85 +1375,103 @@ function renderTags() {
   const tags = recipe.tags || [];
   if (!tags.length) return;
   document.getElementById('tags-card').style.display = 'block';
-  document.getElementById('tags-wrap').innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('tags-wrap').innerHTML = tags.map(t => `<span class="tag">#${t}</span>`).join('');
 }
 
 // ── Steps ────────────────────────────────────────────────────────────────────
 
-let cookingMode = false;
-let cookingIdx  = 0;
-let allOpen     = true;
+const timerDefs = {}; // tid → { total, label, sid }
 
 function cleanStepText(text) {
   return text.replace(/\s*\([^)]*(?:גרם|מ״ל|מ"ל|כף|כפית|ק״ג|ק"ג|ליטר|יחידות?|ס"מ|ס״מ|יח'|יח׳)[^)]*\)/g, '');
 }
+function stepTimerList(s) {
+  const hasPrep = s.prep_minutes > 0 && s.show_prep_timer !== false;
+  const hasCook = s.cook_minutes > 0 && s.show_cook_timer !== false;
+  const hasTimer = !hasPrep && !hasCook && s.timer_seconds > 0 && s.show_timer !== false;
+  const list = [];
+  if (hasPrep)  list.push({ tid: `${s.id}-prep`, total: s.prep_minutes * 60, label: '🥄 הכנה' });
+  if (hasCook)  list.push({ tid: `${s.id}-cook`, total: s.cook_minutes * 60, label: '🔥 בישול/אפייה' });
+  if (hasTimer) list.push({ tid: `${s.id}`,      total: s.timer_seconds,     label: '' });
+  return list;
+}
+function stepMinutes(s) { return Math.round(stepTimerList(s).reduce((a, t) => a + t.total, 0) / 60); }
+function stepTimersHtml(s) { return stepTimerList(s).map(t => timerBlockHtml(t.tid, t.total, t.label)).join(''); }
 
 function renderSteps() {
   const container = document.getElementById('steps-list');
-  const total = (recipe.steps || []).length;
-  container.innerHTML = (recipe.steps || []).map((s, i) => {
+  const steps = recipe.steps || [];
+  container.innerHTML = steps.map((s, i) => {
     stepOriginals[s.id] = cleanStepText(s.text);
-    const hasPrepTimer = s.prep_minutes > 0 && s.show_prep_timer !== false;
-    const hasCookTimer = s.cook_minutes > 0 && s.show_cook_timer !== false;
-    const hasTimer     = !hasPrepTimer && !hasCookTimer && s.timer_seconds > 0 && s.show_timer !== false;
-    const isFirst  = i === 0;
-    const highlighted = highlightIngredients(s.text);
-    const isLast = i === total - 1;
+    stepTimerList(s).forEach(t => { const kind = t.label.replace(/^\S+\s/, ''); timerDefs[t.tid] = { total: t.total, label: `${s.title || 'שלב ' + s.step_order}${kind ? ' · ' + kind : ''}`, sid: s.id }; });
+    const mins = stepMinutes(s);
     return `
-      <div class="step open" id="step-${s.id}" data-idx="${i}" data-sid="${s.id}">
-        <div class="step-header-row" onclick="toggleStepOpen(${s.id})">
+      <div class="step" id="step-${s.id}" data-idx="${i}" data-sid="${s.id}">
+        <div class="step-header-row" onclick="toggleStepOpen(${s.id})" role="button" aria-expanded="true">
           <div class="step-num">${s.step_order}</div>
-          <div class="step-header-title">${s.title || 'שלב ' + s.step_order}</div>
+          <div class="step-head-text">
+            <div class="step-eyebrow">שלב ${s.step_order}${mins ? ` · ${formatDuration(mins)}` : ''}<span class="step-done-tag"> · ✓ בוצע</span></div>
+            <div class="step-header-title">${s.title || 'שלב ' + s.step_order}</div>
+          </div>
           <div class="step-header-right">
-            <span class="step-check">✓</span>
             <span class="step-arrow">›</span>
           </div>
         </div>
         <div class="step-body" id="step-body-${s.id}">
           <div class="step-content-inner">
-            ${s.image_url ? `<div style="width:100%;height:200px;overflow:hidden;border-radius:var(--radius);margin-bottom:.85rem"><img src="${s.image_url.split('#')[0]}" alt="שלב ${s.step_order}" style="width:100%;height:100%;object-fit:cover;${imgTransformStyle(s.image_url)}" /></div>` : ''}
-            <div class="step-text" data-sid="${s.id}">${highlighted}</div>
-            ${hasPrepTimer ? timerBlockHtml(`${s.id}-prep`, s.prep_minutes * 60, '🥄 הכנה') : ''}
-            ${hasCookTimer ? timerBlockHtml(`${s.id}-cook`, s.cook_minutes * 60, '🔥 בישול/אפייה') : ''}
-            ${hasTimer     ? timerBlockHtml(s.id,             s.timer_seconds,    '')             : ''}
+            ${s.image_url ? `<div style="width:100%;height:200px;overflow:hidden;border-radius:var(--radius);margin-bottom:.85rem"><img src="${s.image_url.split('#')[0]}" alt="שלב ${s.step_order}" loading="lazy" style="width:100%;height:100%;object-fit:cover;${imgTransformStyle(s.image_url)}" /></div>` : ''}
+            <div class="step-text" data-sid="${s.id}">${highlightIngredients(stepOriginals[s.id])}</div>
+            ${stepTimersHtml(s)}
             <div class="step-footer">
               <button class="step-tts-btn" data-sid="${s.id}" onclick="speakStep(${s.id})">🔊 הקרא שלב</button>
               <button class="step-done-btn" id="done-btn-${s.id}" onclick="toggleDone(${s.id})">✓ סמן כבוצע</button>
-            </div>
-            <div class="step-cooking-nav">
-              <button class="nav-btn nav-prev" onclick="goToStep(${i - 1})" ${i === 0 ? 'disabled' : ''}>← הקודם</button>
-              <span class="nav-step-label" id="nav-label-${s.id}">${i + 1} / ${total}</span>
-              <button class="nav-btn nav-next" onclick="goToStep(${i + 1})">${isLast ? 'סיום ✓' : 'הבא →'}</button>
             </div>
           </div>
         </div>
       </div>`;
   }).join('');
+  paintSteps();
+}
+
+function paintSteps() {
+  const steps = recipe.steps || [];
+  steps.forEach(s => {
+    const el = document.getElementById(`step-${s.id}`);
+    if (!el) return;
+    const done = isDone(s.id), open = isOpen(s.id);
+    el.classList.toggle('done', done);
+    el.classList.toggle('open', open);
+    el.querySelector('.step-header-row').setAttribute('aria-expanded', open);
+    const btn = document.getElementById(`done-btn-${s.id}`);
+    if (btn) btn.textContent = done ? '✓ בוצע' : '✓ סמן כבוצע';
+  });
+  const n = steps.filter(s => isDone(s.id)).length;
+  const pe = document.getElementById('steps-progress');
+  if (pe) pe.textContent = steps.length ? `${n} מתוך ${steps.length} בוצעו` : '';
+  const anyOpen = steps.some(s => isOpen(s.id));
+  const ob = document.getElementById('open-all-btn');
+  if (ob) ob.textContent = anyOpen ? 'סגור את כל הצעדים' : 'פתח את כל הצעדים';
 }
 
 const _AMOUNT_STRIP_RE = /\s*\(\s*[\d.,½¼¾⅓⅔]+\s*[-–]?\s*[\d.,½¼¾⅓⅔]*\s*(?:גרם|מ״ל|מ"ל|כף|כפיות?|כפות|ק״ג|ק"ג|ליטר|יחידות?|יח׳|יח'|ס"מ|°C|מעלות|ג׳|ג'|מל|כוס|כוסות|קורט|לפי הטעם|לפי הצורך)\s*\)/gi;
-
 function stripExistingAmounts(text) {
-  return text.replace(_AMOUNT_STRIP_RE, '').replace(/\s{2,}/g, ' ').trim();
+  return text.replace(_AMOUNT_STRIP_RE, '').replace(/[ \t]{2,}/g, ' ').trim();
 }
 
 // Hebrew prefix letters that may precede an ingredient name (ו ה ב ל מ כ + combined).
 const _ING_PREFIXES = ['וה', 'וב', 'ול', 'ו', 'ה', 'ב', 'ל', 'מ', 'כ'];
 const _ING_PREFIX_ALT = _ING_PREFIXES.join('|');
 // Boundary chars allowed immediately before/after an ingredient match.
-// Whitespace, common punctuation, Hebrew gershayim/geresh, dashes, ellipsis.
+// A word joiner (U+2060) before a word is NOT a boundary → authors can use it to unlink a word.
 const _ING_BOUNDARY = `[\\s,.:;!?()"'׳״—–\\-…]`;
-// Optional Hebrew suffix (up to 2 letters) — absorbs plural/construct endings
-// like ים / ות / ה / ית so "אוכמני" can match "אוכמניות".
+// Optional Hebrew suffix (up to 2 letters) — absorbs plural/construct endings.
 const _ING_SUFFIX = `(?:[\\u05D0-\\u05EA]{1,2})?`;
 
 function highlightIngredients(text) {
   if (!recipe.ingredients?.length) return text;
   let result = stripExistingAmounts(text);
-  const ratio = currentServings / baseServings;
 
-  // Group ingredients by display name so that duplicate entries (e.g. two "מים"
-  // with different amounts) are handled together with a per-name occurrence counter.
+  // Group ingredients by display name so duplicates (e.g. two "מים") map in order.
   const nameGroups = new Map();
   for (const ing of recipe.ingredients) {
     const displayName = (ing.display_name || ing.name || '').trim();
@@ -1148,8 +1479,6 @@ function highlightIngredients(text) {
     if (!nameGroups.has(displayName)) nameGroups.set(displayName, []);
     nameGroups.get(displayName).push(ing);
   }
-
-  // Sort groups longest-name first to avoid partial matches.
   const sorted = [...nameGroups.entries()].sort((a, b) => b[0].length - a[0].length);
 
   for (const [displayName, ings] of sorted) {
@@ -1163,233 +1492,401 @@ function highlightIngredients(text) {
     result = result.replace(
       new RegExp(`(^|${_ING_BOUNDARY})((?:${_ING_PREFIX_ALT})?)(${variants.join('|')})(${_ING_SUFFIX})(?=$|${_ING_BOUNDARY})`, 'g'),
       (_, p1, p2, _p3, p4) => {
-        // For duplicates: first text occurrence → first list entry, second → second, etc.
         const ing = ings[counter.n] ?? ings[ings.length - 1];
         counter.n++;
-        const amt = ing.amount ? formatAmount(parseFloat(ing.amount) * ratio) : '';
-        const amtStr = amt ? ` (${amt}${ing.unit ? ' ' + ing.unit : ''})` : '';
-        return `${p1}${p2}<strong>${displayName}${p4}</strong><span style="color:var(--ink-muted);font-weight:400">${amtStr}</span>`;
+        const amt = scaled(ing);
+        const amtStr = amt ? ` (${amt}${ing.unit ? ' ' + ing.unit : ''})` : '';
+        return `${p1}${p2}<strong>${displayName}${p4}</strong><span class="step-amt">${amtStr}</span>`;
       }
     );
   }
   return result;
 }
 
+function setOpen(sid, open) {
+  progress.closed = progress.closed.filter(x => x !== sid);
+  if (!open) progress.closed.push(sid);
+}
 function toggleStepOpen(sid) {
-  const el = document.getElementById(`step-${sid}`);
-  el.classList.toggle('open');
+  setOpen(sid, !isOpen(sid));
+  saveProgress();
+  paintSteps();
 }
-
-function openAllSteps() {
-  document.querySelectorAll('.step').forEach(el => el.classList.add('open'));
-}
-
 function toggleAllSteps() {
-  const btn = document.getElementById('open-all-btn');
-  if (!allOpen) {
-    document.querySelectorAll('.step').forEach(el => el.classList.add('open'));
-    btn.textContent = 'סגור את כל הצעדים';
-    allOpen = true;
-  } else {
-    document.querySelectorAll('.step').forEach((el, i) => {
-      el.classList.toggle('open', i === 0);
-    });
-    btn.textContent = 'פתח את כל הצעדים';
-    allOpen = false;
-  }
+  const steps = recipe.steps || [];
+  const anyOpen = steps.some(s => isOpen(s.id));
+  progress.closed = anyOpen ? steps.map(s => s.id) : [];
+  saveProgress();
+  paintSteps();
+}
+function scrollToStep(sid) {
+  const el = document.getElementById(`step-${sid}`);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - Math.max(110, window.innerHeight * 0.12);
+  window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function focusStep(sid) {
+  if (cook.open) { const i = (recipe.steps || []).findIndex(s => s.id === sid); if (i >= 0) { cook.idx = i; renderCookPage(); } return; }
+  setOpen(sid, true); saveProgress(); paintSteps();
+  scrollToStep(sid);
 }
 
 function markStepIngredientsDone(sid) {
   const step = (recipe.steps || []).find(s => s.id === sid);
   if (!step) return;
   const text = step.text || '';
-  const listItems = document.querySelectorAll('#ingredient-list .ingredient-item');
   (recipe.ingredients || []).forEach((ing, idx) => {
-    // Use the same prefix/suffix-aware regex as highlightIngredients so a step
-    // that says "הבצל" or "אוכמניות" still ticks off the ingredient list item.
     const variants = [...new Set([ing.display_name, ing.name].filter(Boolean).map(n => n.trim()).filter(Boolean))]
       .sort((a, b) => b.length - a.length)
       .map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
     if (!variants.length) return;
     const re = new RegExp(`(^|${_ING_BOUNDARY})(?:${_ING_PREFIX_ALT})?(?:${variants.join('|')})${_ING_SUFFIX}(?=$|${_ING_BOUNDARY})`);
-    if (re.test(text)) listItems[idx]?.classList.add('checked');
+    if (re.test(text) && !progress.checked.includes(idx)) progress.checked.push(idx);
   });
 }
 
-function toggleDone(sid) {
-  const el = document.getElementById(`step-${sid}`);
-  el.classList.toggle('done');
-  const btn = document.getElementById(`done-btn-${sid}`);
-  if (el.classList.contains('done')) {
-    btn.textContent = '✓ בוצע';
-    markStepIngredientsDone(sid);
-  } else {
-    btn.textContent = '✓ סמן כבוצע';
-  }
-}
-
-// ── Cooking mode ──────────────────────────────────────────────────────────────
-
-function toggleCookingMode() {
-  cookingMode = !cookingMode;
-  const toggle = document.getElementById('cooking-toggle');
-  const section = document.getElementById('steps-section');
-  const bar = document.getElementById('cooking-bar');
-
-  if (cookingMode) {
-    cookingIdx = 0;
-    toggle.classList.add('active');
-    toggle.textContent = '✕ צא ממצב בישול';
-    section.classList.add('cooking-mode-on');
-    bar.classList.add('visible');
-    goToStep(0);
-  } else {
-    toggle.classList.remove('active');
-    toggle.innerHTML = '👨‍🍳 מצב בישול';
-    section.classList.remove('cooking-mode-on');
-    bar.classList.remove('visible');
-    document.querySelectorAll('.step').forEach(el => {
-      el.classList.remove('cooking-dim');
-    });
-    openAllSteps();
-    allOpen = true;
-    document.getElementById('open-all-btn').textContent = 'סגור את כל הצעדים';
-  }
-}
-
-function goToStep(idx) {
+// Mark a step done. advance=true: collapse it, open the next undone step and scroll there.
+function markDone(sid, advance) {
   const steps = recipe.steps || [];
-  if (idx < 0 || idx >= steps.length) {
-    if (idx >= steps.length) showCookingComplete();
+  const i = steps.findIndex(s => s.id === sid);
+  if (!isDone(sid)) progress.done.push(sid);
+  markStepIngredientsDone(sid);
+  if (advance) {
+    setOpen(sid, false);
+    const next = steps.slice(i + 1).find(s => !isDone(s.id)) || steps[i + 1];
+    if (next) { setOpen(next.id, true); setTimeout(() => scrollToStep(next.id), 320); }
+  }
+  saveProgress();
+  paintSteps();
+  renderIngredients();
+  if (i === steps.length - 1) setTimeout(showFinish, cook.open ? 0 : 450);
+}
+function toggleDone(sid) {
+  if (isDone(sid)) {
+    progress.done = progress.done.filter(x => x !== sid);
+    saveProgress();
+    paintSteps();
     return;
   }
-  if (idx > cookingIdx && steps[cookingIdx]) {
-    const prevStep = document.getElementById(`step-${steps[cookingIdx].id}`);
-    prevStep?.classList.add('done');
-    markStepIngredientsDone(steps[cookingIdx].id);
+  markDone(sid, true);
+}
+
+function resetBake() {
+  Object.keys(timers).forEach(tid => delete timers[tid]);
+  saveTimers();
+  Object.keys(timerDefs).forEach(paintTimer);
+  renderBubbles();
+  progress = emptyProgress(ratio);
+  saveProgress();
+  renderIngredients();
+  paintSteps();
+}
+
+// ── Finished ─────────────────────────────────────────────────────────────────
+
+function showFinish() {
+  const cooked = JSON.parse(localStorage.getItem('recipesCooked') || '[]');
+  if (!cooked.includes(recipe.id)) { cooked.push(recipe.id); localStorage.setItem('recipesCooked', JSON.stringify(cooked)); }
+  const m = document.getElementById('finish-modal');
+  m.querySelector('.finish-sub').textContent = `כל השלבים של ${recipe.title} הושלמו. בתיאבון!`;
+  m.classList.add('show');
+  m.querySelector('.finish-primary').focus();
+  launchConfetti();
+}
+function closeFinish(goToNotes) {
+  document.getElementById('finish-modal').classList.remove('show');
+  if (cook.open) closeCookMode();
+  resetBake();
+  if (goToNotes) {
+    const inp = document.getElementById('note-input');
+    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => inp.focus(), 400);
   }
-  cookingIdx = idx;
-  const total = steps.length;
+}
+function launchConfetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#C2622F', '#D97B4A', '#6B7A3A', '#8A9A50', '#F0E4CE', '#E8A54B'];
+  const wrap = document.createElement('div');
+  wrap.className = 'confetti';
+  for (let k = 0; k < 90; k++) {
+    const p = document.createElement('i');
+    p.style.cssText = `left:${Math.random() * 100}%;background:${colors[k % colors.length]};animation-delay:${Math.random() * .6}s;animation-duration:${2 + Math.random() * 1.6}s;transform:rotate(${Math.random() * 360}deg)`;
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 4500);
+}
 
-  document.querySelectorAll('.step').forEach((el, i) => {
-    const isCurrent = i === idx;
-    el.classList.toggle('cooking-dim', !isCurrent);
-    if (isCurrent) {
-      el.classList.add('open');
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+// ── Cook mode (full screen, step by step) ─────────────────────────────────────
+
+const cook = { open: false, idx: 0, wakeLock: null, readTimer: null };
+
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator) cook.wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (cook.open && document.visibilityState === 'visible') requestWakeLock();
+});
+
+function openCookMode() {
+  const steps = recipe.steps || [];
+  if (!steps.length) return;
+  const saved = progress.cookIdx;
+  const firstUndone = steps.findIndex(s => !isDone(s.id));
+  cook.idx = saved != null && saved < steps.length && !isDone(steps[saved].id) ? saved : Math.max(0, firstUndone);
+  cook.open = true;
+  const ov = document.getElementById('cook-overlay');
+  ov.classList.add('show');
+  ov.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('cook-title').textContent = recipe.title;
+  document.getElementById('cook-wake').style.display = 'wakeLock' in navigator ? '' : 'none';
+  renderServings();
+  renderIngredients();
+  requestWakeLock();
+  renderCookPage();
+}
+function closeCookMode() {
+  cook.open = false;
+  clearTimeout(cook.readTimer);
+  stopAllStepAudio();
+  try { cook.wakeLock?.release(); } catch {}
+  cook.wakeLock = null;
+  const ov = document.getElementById('cook-overlay');
+  ov.classList.remove('show', 'ing-open');
+  ov.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  paintSteps();
+  const s = (recipe.steps || [])[cook.idx];
+  if (s && !isDone(s.id)) focusStep(s.id);
+}
+function toggleCookIngredients() { document.getElementById('cook-overlay').classList.toggle('ing-open'); }
+
+function renderCookPage() {
+  const steps = recipe.steps || [];
+  const s = steps[cook.idx];
+  if (!s) return;
+  progress.cookIdx = cook.idx;
+  saveProgress();
+  clearTimeout(cook.readTimer);
+  stopAllStepAudio();
+  document.getElementById('cook-segments').innerHTML = steps.map((st, i) =>
+    `<span class="${i === cook.idx ? 'cur' : isDone(st.id) ? 'done' : ''}"></span>`).join('');
+  const isLast = cook.idx === steps.length - 1;
+  const body = document.getElementById('cook-body');
+  body.innerHTML = `
+    ${s.image_url ? `<div class="cook-img"><img src="${s.image_url.split('#')[0]}" alt="" style="${imgTransformStyle(s.image_url)}"></div>` : ''}
+    <div class="cook-eyebrow">שלב ${cook.idx + 1} מתוך ${steps.length}${s.title ? ` · ${s.title}` : ''}${isDone(s.id) ? ' · ✓ בוצע' : ''}</div>
+    <div class="cook-text step-text" data-sid="${s.id}">${highlightIngredients(stepOriginals[s.id])}</div>
+    ${stepTimersHtml(s)}
+    <button class="step-tts-btn cook-read" data-sid="${s.id}" onclick="speakStep(${s.id})">🔊 הקרא שלב</button>`;
+  body.scrollTop = 0;
+  body.classList.remove('enter'); void body.offsetWidth; body.classList.add('enter');
+  stepTimerList(s).forEach(t => paintTimer(t.tid));
+  document.getElementById('cook-prev').disabled = cook.idx === 0;
+  document.getElementById('cook-next').textContent = isLast ? 'סיימתי! 🎉' : 'הבא ›';
+  if (cookAutoRead) cook.readTimer = setTimeout(() => { if (cook.open) speakStep(s.id); }, 450);
+}
+function cookNext() {
+  const steps = recipe.steps || [];
+  const s = steps[cook.idx];
+  if (navigator.vibrate) navigator.vibrate(15);
+  const isLast = cook.idx === steps.length - 1;
+  markDone(s.id, false);
+  if (!isLast) { cook.idx++; renderCookPage(); }
+}
+function cookPrev() { if (cook.idx > 0) { cook.idx--; renderCookPage(); } }
+
+(function initCookGestures() {
+  let x0 = null, y0 = null;
+  const body = document.getElementById('cook-body');
+  body.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  body.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    // RTL: the next page comes in from the left → swipe toward the right = next
+    if (dx > 0) cookNext(); else cookPrev();
+  }, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('finish-modal').classList.contains('show')) { if (e.key === 'Escape') closeFinish(false); return; }
+    if (!cook.open) return;
+    if (e.key === 'Escape') closeCookMode();
+    else if (e.key === 'ArrowLeft') cookNext();
+    else if (e.key === 'ArrowRight') cookPrev();
+  });
+})();
+
+// ── Timers (persisted: survive reloads) ───────────────────────────────────────
+
+let timers = {}; // tid → { endAt, remainMs, running, done, dismissed }
+let timerTick = null;
+
+function saveTimers() { try { localStorage.setItem(TKEY, JSON.stringify(timers)); } catch {} }
+function restoreTimers() {
+  let saved = {};
+  const missed = [];
+  try { saved = JSON.parse(localStorage.getItem(TKEY) || '{}'); } catch {}
+  const now = Date.now();
+  for (const [tid, t] of Object.entries(saved)) {
+    if (!timerDefs[tid]) continue;
+    if (t.running && t.endAt <= now) {
+      // Finished while the page was closed — keep it only if recent.
+      if (now - t.endAt > 6 * 3600e3) continue;
+      timers[tid] = { remainMs: 0, running: false, done: true, endAt: null, doneAt: t.endAt };
+      missed.push(tid);
+    } else if (t.running || (!t.done && t.remainMs > 0 && now - (t.pausedAt || now) < 12 * 3600e3) || (t.done && now - (t.doneAt || 0) < 3 * 3600e3)) {
+      timers[tid] = t;
     }
-  });
-
-  const pct = ((idx) / total) * 100;
-  document.getElementById('cooking-fill').style.width = pct + '%';
-  document.getElementById('cooking-bar-label').textContent = `שלב ${idx + 1} מתוך ${total}`;
+  }
+  saveTimers();
+  Object.keys(timerDefs).forEach(paintTimer);
+  ensureTick();
+  renderBubbles();
+  if (missed.length) {
+    const tid = missed[0];
+    setTimeout(() => showToast(`⏰ ${timerDefs[tid].label} הסתיים בזמן שלא היית כאן`, 'לשלב', () => focusStep(timerDefs[tid].sid), 10000), 50);
+  }
 }
 
-function showCookingComplete() {
-  const bar = document.getElementById('cooking-bar');
-  document.getElementById('cooking-fill').style.width = '100%';
-  document.getElementById('cooking-bar-label').textContent = '🎉 המתכון הושלם!';
-  document.querySelectorAll('.step').forEach(el => {
-    el.classList.remove('cooking-dim');
-    el.classList.add('done');
-  });
-  toggleCookingMode();
-}
-
-// ── Timers ───────────────────────────────────────────────────────────────────
-
-function timerBlockHtml(id, totalSec, label) {
+function timerBlockHtml(tid, totalSec, label) {
   return `
-  <div class="timer-wrap">
+  <div class="timer-wrap" data-timer="${tid}">
     <div class="timer-display">
-      ${label ? `<span style="font-size:.8rem;color:var(--ink-muted);margin-left:.5rem">${label}</span>` : ''}
-      <span class="timer-time" id="timer-display-${id}">${formatTime(totalSec)}</span>
-      <button class="timer-btn" id="timer-btn-${id}"
-        onclick="toggleTimer('${id}', ${totalSec})">▶ הפעל טיימר</button>
-      <button class="timer-btn reset" id="timer-reset-${id}"
-        onclick="resetTimer('${id}', ${totalSec})"
-        style="display:none">↺</button>
+      ${label ? `<span class="timer-label">${label}</span>` : ''}
+      <span class="timer-time" data-t="time">${formatTime(totalSec)}</span>
+      <button class="timer-btn" data-t="btn" onclick="toggleTimer('${tid}')">▶ הפעל טיימר</button>
+      <button class="timer-btn reset" data-t="reset" onclick="resetTimer('${tid}')" style="display:none" aria-label="אפס טיימר">↺</button>
     </div>
-    <div class="timer-progress">
-      <div class="timer-progress-bar" id="timer-bar-${id}" style="width:100%"></div>
-    </div>
+    <div class="timer-progress"><div class="timer-progress-bar" data-t="bar" style="width:100%"></div></div>
   </div>`;
 }
 
-function toggleTimer(id, total) {
-  if (timers[id]?.running) {
-    pauseTimer(id);
-  } else {
-    const labelEl = document.getElementById(`timer-display-${id}`)?.closest('.timer-wrap')?.querySelector('span[style]');
-    startTimer(id, total, labelEl?.textContent?.trim());
+function remainMs(tid) {
+  const t = timers[tid];
+  if (!t) return timerDefs[tid].total * 1000;
+  if (t.running) return Math.max(0, t.endAt - Date.now());
+  return t.remainMs;
+}
+function toggleTimer(tid) {
+  const t = timers[tid];
+  if (t?.running) pauseTimer(tid); else startTimer(tid);
+}
+function startTimer(tid) {
+  const t = timers[tid];
+  if (t?.done) return;
+  const ms = t ? t.remainMs : timerDefs[tid].total * 1000;
+  timers[tid] = { endAt: Date.now() + ms, remainMs: ms, running: true, done: false };
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  saveTimers(); paintTimer(tid); ensureTick(); renderBubbles();
+}
+function pauseTimer(tid) {
+  const ms = remainMs(tid);
+  timers[tid] = { endAt: null, remainMs: ms, running: false, done: false, pausedAt: Date.now() };
+  saveTimers(); paintTimer(tid); renderBubbles();
+}
+function resetTimer(tid) {
+  delete timers[tid];
+  saveTimers(); paintTimer(tid); renderBubbles();
+}
+function ensureTick() {
+  if (timerTick || !Object.values(timers).some(t => t.running)) return;
+  timerTick = setInterval(() => {
+    let any = false;
+    for (const [tid, t] of Object.entries(timers)) {
+      if (!t.running) continue;
+      if (t.endAt <= Date.now()) {
+        timers[tid] = { endAt: null, remainMs: 0, running: false, done: true, doneAt: Date.now() };
+        saveTimers();
+        onTimerDone(tid);
+      } else any = true;
+      paintTimer(tid);
+    }
+    renderBubbles();
+    if (!any) { clearInterval(timerTick); timerTick = null; }
+  }, 250);
+}
+function paintTimer(tid) {
+  const def = timerDefs[tid];
+  if (!def) return;
+  const t = timers[tid];
+  const ms = remainMs(tid);
+  const state = t?.done ? 'done' : t?.running ? 'running' : t ? 'paused' : 'idle';
+  document.querySelectorAll(`[data-timer="${tid}"]`).forEach(w => {
+    w.dataset.state = state;
+    const time = w.querySelector('[data-t="time"]'), btn = w.querySelector('[data-t="btn"]');
+    const bar = w.querySelector('[data-t="bar"]'), rst = w.querySelector('[data-t="reset"]');
+    time.textContent = formatTime(Math.ceil(ms / 1000));
+    time.className = 'timer-time' + (state === 'running' ? ' running' : state === 'done' ? ' done' : '');
+    bar.style.width = (ms / (def.total * 1000) * 100) + '%';
+    btn.textContent = state === 'running' ? '⏸ עצור' : state === 'paused' ? '▶ המשך' : state === 'done' ? '✓ הסתיים' : '▶ הפעל טיימר';
+    btn.classList.toggle('running', state === 'running');
+    btn.disabled = state === 'done';
+    rst.style.display = state === 'idle' ? 'none' : 'inline-flex';
+  });
+}
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return h ? `${h}:${m}:${s}` : `${m}:${s}`;
+}
+
+// What happens after a timer ends: if the step has another timer still waiting → back to
+// this step; otherwise → tick this step and move on to the next.
+function timerFollowUp(tid) {
+  const { sid } = timerDefs[tid];
+  const steps = recipe.steps || [];
+  const i = steps.findIndex(s => s.id === sid);
+  const pendingHere = stepTimerList(steps[i]).some(t => t.tid !== tid && !timers[t.tid]?.done);
+  const next = steps[i + 1];
+  if (pendingHere || !next) return { text: 'הקש כדי לחזור לשלב', go: () => focusStep(sid) };
+  return {
+    text: `הקש כדי להמשיך לשלב הבא: ${next.title || 'שלב ' + next.step_order}`,
+    go: () => { if (cook.open) { if (!isDone(sid)) markDone(sid, false); cook.idx = i + 1; renderCookPage(); } else { if (!isDone(sid)) markDone(sid, true); else focusStep(next.id); } },
+  };
+}
+function onTimerDone(tid) {
+  const def = timerDefs[tid];
+  const follow = timerFollowUp(tid);
+  playBeep();
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  showToast(`⏰ ${def.label} הסתיים`, follow.text.includes('הבא') ? 'לשלב הבא' : 'לשלב', follow.go, 15000);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification(`⏰ ${def.label} הסתיים`, {
+        body: `${recipe?.title || 'מתכון'} · ${follow.text}`,
+        icon: '/recipes-blog/icon-192x192.png', tag: `timer-${tid}`, silent: true,
+      });
+      n.onclick = () => { window.focus(); follow.go(); n.close(); };
+    } catch {}
   }
 }
 
-function startTimer(id, total, label) {
-  if (!timers[id]) timers[id] = { total, pausedMs: 0, running: false };
-  timers[id].running = true;
-  if (label) timers[id].label = label;
-  timers[id].startEpoch = Date.now();
-
-  const btn      = document.getElementById(`timer-btn-${id}`);
-  const display  = document.getElementById(`timer-display-${id}`);
-  const bar      = document.getElementById(`timer-bar-${id}`);
-  const resetBtn = document.getElementById(`timer-reset-${id}`);
-
-  btn.textContent = '⏸ עצור';
-  btn.classList.add('running');
-  display.classList.add('running');
-  resetBtn.style.display = 'inline-flex';
-
-  timers[id].interval = setInterval(() => {
-    const elapsed   = timers[id].pausedMs + (Date.now() - timers[id].startEpoch);
-    const remainMs  = Math.max(0, timers[id].total * 1000 - elapsed);
-    const remainSec = Math.ceil(remainMs / 1000);
-
-    display.textContent = formatTime(remainSec);
-    bar.style.width = (remainMs / (timers[id].total * 1000) * 100) + '%';
-
-    if (remainMs <= 0) {
-      clearInterval(timers[id].interval);
-      timers[id].running = false;
-      btn.textContent = '✓ הסתיים';
-      btn.disabled = true;
-      display.classList.remove('running');
-      display.classList.add('done');
-      bar.style.width = '0%';
-      playBeep(timers[id].label);
-    }
-  }, 250);
+// Floating timer bubbles — visible on the whole page while a timer runs.
+function renderBubbles() {
+  const wrap = document.getElementById('timer-bubbles');
+  if (!wrap) return;
+  const active = Object.entries(timers).filter(([tid, t]) => timerDefs[tid] && (t.running || (t.done && !t.dismissed) || (!t.done && t.remainMs > 0 && !t.running)));
+  const C = 2 * Math.PI * 26;
+  wrap.innerHTML = active.map(([tid, t]) => {
+    const def = timerDefs[tid];
+    const frac = remainMs(tid) / (def.total * 1000);
+    const cls = t.done ? 'done' : t.running ? 'running' : 'paused';
+    return `<button class="timer-bubble ${cls}" onclick="bubbleTap('${tid}')" title="${def.label}" aria-label="טיימר ${def.label}">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" class="trk"/><circle cx="30" cy="30" r="26" class="arc" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - frac)}"/></svg>
+      <span>${t.done ? '✓' : formatTime(Math.ceil(remainMs(tid) / 1000))}</span>
+    </button>`;
+  }).join('');
+}
+function bubbleTap(tid) {
+  const t = timers[tid];
+  if (t?.done) { t.dismissed = true; saveTimers(); renderBubbles(); timerFollowUp(tid).go(); return; }
+  focusStep(timerDefs[tid].sid);
 }
 
-function pauseTimer(id) {
-  clearInterval(timers[id].interval);
-  timers[id].pausedMs += Date.now() - timers[id].startEpoch;
-  timers[id].running = false;
-  const btn = document.getElementById(`timer-btn-${id}`);
-  btn.textContent = '▶ המשך';
-  btn.classList.remove('running');
-}
-
-function resetTimer(id, total) {
-  if (timers[id]?.interval) clearInterval(timers[id].interval);
-  timers[id] = { total, pausedMs: 0, running: false };
-  document.getElementById(`timer-display-${id}`).textContent = formatTime(total);
-  document.getElementById(`timer-display-${id}`).className = 'timer-time';
-  document.getElementById(`timer-bar-${id}`).style.width = '100%';
-  document.getElementById(`timer-btn-${id}`).textContent = '▶ הפעל טיימר';
-  document.getElementById(`timer-btn-${id}`).classList.remove('running');
-  document.getElementById(`timer-btn-${id}`).disabled = false;
-  document.getElementById(`timer-reset-${id}`).style.display = 'none';
-}
-
-function formatTime(sec) {
-  const m = Math.floor(sec / 60).toString().padStart(2, '0');
-  const s = (sec % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
-}
-
-function playBeep(timerLabel) {
+function playBeep() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const type = selectedSound || 'bell';
@@ -1420,48 +1917,52 @@ function playBeep(timerLabel) {
       });
     }
   } catch {}
-  if ('Notification' in window && Notification.permission === 'granted') {
-    const label = timerLabel || 'הטיימר הסתיים';
-    new Notification('⏰ ' + label, { body: recipe?.title || 'מתכון', icon: '/recipes-blog/icon-192x192.png', silent: true });
-  }
 }
 
 // ── TTS ───────────────────────────────────────────────────────────────────────
+
+const plain = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
+
+function resetAllAudio() {
+  const audio = document.getElementById('tts-audio');
+  if (audio.src) { audio.pause(); audio.removeAttribute('src'); audio.style.display = 'none'; document.getElementById('tts-label').textContent = 'הפעל קריינות'; }
+  stopAllStepAudio();
+}
+function setStepTtsBtns(sid, text, disabled) {
+  document.querySelectorAll(`.step-tts-btn[data-sid="${sid}"]`).forEach(b => { b.textContent = text; b.disabled = !!disabled; });
+}
+function stopAllStepAudio() {
+  for (const sid of Object.keys(stepAudios)) {
+    try { stepAudios[sid].audio.pause(); } catch {}
+    delete stepAudios[sid];
+    setStepTtsBtns(sid, '🔊 הקרא שלב', false);
+  }
+}
 
 document.getElementById('tts-btn').addEventListener('click', async () => {
   const btn = document.getElementById('tts-btn');
   const label = document.getElementById('tts-label');
   const audio = document.getElementById('tts-audio');
 
-  if (audio.src && !audio.paused) {
-    audio.pause();
-    label.textContent = '▶ המשך';
-    return;
-  }
-  if (audio.src && audio.paused && audio.currentTime > 0) {
-    audio.play();
-    label.textContent = '⏸ השהה';
-    return;
-  }
+  if (audio.src && !audio.paused) { audio.pause(); label.textContent = '▶ המשך'; return; }
+  if (audio.src && audio.paused && audio.currentTime > 0) { audio.play(); label.textContent = '⏸ השהה'; return; }
 
   btn.disabled = true;
   label.textContent = 'מכין קריינות...';
-
-  const text = buildTTSText();
   try {
     const res = await fetch(`${API}/tts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, voice: selectedVoice }),
+      body: JSON.stringify({ text: buildTTSText(), voice: selectedVoice }),
     });
-    if (!res.ok) { const errText = await res.text(); throw new Error(errText); }
+    if (!res.ok) throw new Error(await res.text());
     const data = await res.json();
     if (!data.audioContent) throw new Error('no audioContent');
     audio.src = `data:audio/mp3;base64,${data.audioContent}`;
     audio.style.display = 'block';
     audio.play();
     label.textContent = '⏸ השהה';
-    audio.onended = () => { label.textContent = 'הפעל קריינות'; audio.src = ''; };
+    audio.onended = () => { label.textContent = 'הפעל קריינות'; audio.removeAttribute('src'); };
   } catch (e) {
     label.textContent = 'שגיאה — נסה שוב';
   } finally {
@@ -1470,64 +1971,48 @@ document.getElementById('tts-btn').addEventListener('click', async () => {
 });
 
 async function speakStep(sid) {
-  const btn = document.querySelector(`.step-tts-btn[data-sid="${sid}"]`);
   const sa = stepAudios[sid];
-
   if (sa) {
-    if (sa.state === 'playing') {
-      sa.audio.pause();
-      sa.state = 'paused';
-      btn.textContent = '▶ המשך';
-      return;
-    }
-    if (sa.state === 'paused') {
-      sa.audio.play();
-      sa.state = 'playing';
-      btn.textContent = '⏸ השהה';
-      return;
-    }
+    if (sa.state === 'playing') { sa.audio.pause(); sa.state = 'paused'; setStepTtsBtns(sid, '▶ המשך'); return; }
+    if (sa.state === 'paused')  { sa.audio.play();  sa.state = 'playing'; setStepTtsBtns(sid, '⏸ השהה'); return; }
   }
-
   const step = (recipe.steps || []).find(s => s.id === sid);
   if (!step) return;
-  btn.disabled = true;
-  btn.textContent = '🔊 ...';
+  stopAllStepAudio();
+  setStepTtsBtns(sid, '🔊 ...', true);
+  const text = `${step.title ? step.title + '. ' : ''}${plain(highlightIngredients(stepOriginals[sid] ?? step.text))}`;
   try {
     const res = await fetch(`${API}/tts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: step.text, voice: selectedVoice }),
+      body: JSON.stringify({ text, voice: selectedVoice }),
     });
     if (!res.ok) throw new Error(await res.text());
     const data = await res.json();
     if (!data.audioContent) throw new Error();
     const audio = new Audio(`data:audio/mp3;base64,${data.audioContent}`);
     stepAudios[sid] = { audio, state: 'playing' };
-    btn.disabled = false;
-    btn.textContent = '⏸ השהה';
+    setStepTtsBtns(sid, '⏸ השהה', false);
     audio.play();
-    audio.onended = () => {
-      delete stepAudios[sid];
-      btn.textContent = '🔊 הקרא שלב';
-    };
+    audio.onended = () => { delete stepAudios[sid]; setStepTtsBtns(sid, '🔊 הקרא שלב', false); };
   } catch {
-    btn.textContent = '⚠️ שגיאה';
     delete stepAudios[sid];
-    setTimeout(() => { btn.textContent = '🔊 הקרא שלב'; btn.disabled = false; }, 2000);
+    setStepTtsBtns(sid, '⚠️ שגיאה', true);
+    setTimeout(() => setStepTtsBtns(sid, '🔊 הקרא שלב', false), 2000);
   }
 }
 
 function buildTTSText() {
   const lines = [`מתכון: ${recipe.title}.`];
   if (recipe.description) lines.push(recipe.description);
-  lines.push('מרכיבים:');
+  lines.push(`מרכיבים, ל-${fracNum(Math.round(currentServings() * 4) / 4)} מנות:`);
   (recipe.ingredients || []).forEach(i => {
-    const name = i.display_name || i.name;
-    lines.push(`${name}${i.amount ? ', ' + i.amount : ''}${i.unit ? ' ' + i.unit : ''}.`);
+    const amt = scaled(i);
+    lines.push(`${i.display_name || i.name}${amt ? ', ' + amt : ''}${i.unit ? ' ' + i.unit : ''}.`);
   });
   lines.push('הוראות הכנה:');
   (recipe.steps || []).forEach((s, i) => {
-    lines.push(`שלב ${i + 1}${s.title ? ', ' + s.title : ''}. ${s.text}`);
+    lines.push(`שלב ${i + 1}${s.title ? ', ' + s.title : ''}. ${plain(highlightIngredients(stepOriginals[s.id] ?? s.text))}`);
   });
   return lines.join(' ');
 }
@@ -1619,8 +2104,9 @@ async function fetchAndRenderNutrition(recipeId) {
 // ── Related ───────────────────────────────────────────────────────────────────
 
 function renderRelated() {
-  const related = recipe.related || [];
+  const related = [...(recipe.related || [])].sort((a, b) => (b.category === recipe.category) - (a.category === recipe.category));
   if (!related.length) return;
+  const cooked = JSON.parse(localStorage.getItem('recipesCooked') || '[]');
   document.getElementById('related-section').style.display = 'block';
   document.getElementById('related-gallery').innerHTML = related.map(r => {
     const emoji = CATEGORY_EMOJI[r.category] || '🍴';
@@ -1628,11 +2114,12 @@ function renderRelated() {
     return `
       <a class="related-card" href="recipe.html?id=${r.id}">
         <div class="related-img">
-          ${r.image_url ? `<img src="${r.image_url}" alt="${r.title}">` : emoji}
+          ${r.image_url ? `<img src="${r.image_url.split('#')[0]}" alt="${r.title}" loading="lazy">` : emoji}
+          ${cooked.includes(r.id) ? '<span class="related-cooked">✓ הכנתי</span>' : ''}
         </div>
         <div class="related-info">
           <div class="related-title">${r.title}</div>
-          ${total ? `<div class="related-meta">⏱ ${total} דק'</div>` : ''}
+          ${total ? `<div class="related-meta">⏱ ${formatDuration(total)}</div>` : ''}
         </div>
       </a>`;
   }).join('');
@@ -1729,6 +2216,10 @@ if ('serviceWorker' in navigator) {
         <option value="melody">מלודיה</option>
       </select>
     </div>
+    <label class="drawer-settings-row" style="cursor:pointer">
+      <span class="drawer-settings-label">🗣 הקראה אוטומטית<br><small style="color:var(--ink-muted)">במצב בישול</small></span>
+      <input type="checkbox" id="drawer-autoread" style="width:20px;height:20px;accent-color:var(--terracotta)">
+    </label>
   </div>
 </div>
 <script>
