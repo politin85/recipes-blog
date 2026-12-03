@@ -15,7 +15,7 @@ private let timerLog = Logger(subsystem: "com.nirpoliti.recipes", category: "tim
 @MainActor
 @Observable
 final class StepTimers {
-    struct Entry {
+    struct Entry: Codable {
         var total: Int
         var pausedElapsed: TimeInterval = 0
         var startedAt: Date?
@@ -26,6 +26,8 @@ final class StepTimers {
         var alarmID: UUID?
         /// Whether the system has reported that alarm yet (scheduling is asynchronous).
         var alarmSeen = false
+        /// When the timer reached zero (finished timers are forgotten after a few hours).
+        var doneAt: Date?
 
         var running: Bool { startedAt != nil }
 
@@ -36,7 +38,13 @@ final class StepTimers {
         }
     }
 
-    private(set) var entries: [String: Entry] = [:]
+    private(set) var entries: [String: Entry] = [:] {
+        didSet { persist() }
+    }
+    /// Called when a timer reaches zero while the app is open.
+    var onFinished: ((String) -> Void)?
+    /// Timers that ended while the recipe was closed (filled by `restore`).
+    private(set) var missedWhileAway: [String] = []
     private let recipeID: Int
     private let recipeTitle: String
     private var observer: Task<Void, Never>?
@@ -52,6 +60,62 @@ final class StepTimers {
                 self?.sync(with: alarms)
             }
         }
+    }
+
+    // MARK: Persistence (timers survive leaving the page and relaunching the app)
+
+    private var storageKey: String { "recipeTimers.\(recipeID)" }
+    private var restoring = false
+
+    private func persist() {
+        guard !restoring else { return }
+        let kept = entries.filter { $0.value.started || $0.value.done }
+        if let data = try? JSONEncoder().encode(kept) { UserDefaults.standard.set(data, forKey: storageKey) }
+    }
+
+    /// Reloads saved timers: running ones keep counting, ones that ended while away become done.
+    func restore(validIDs: Set<String>) {
+        guard let data = UserDefaults.standard.data(forKey: storageKey),
+              let saved = try? JSONDecoder().decode([String: Entry].self, from: data) else { return }
+        let now = Date()
+        restoring = true
+        var restored: [String: Entry] = [:]
+        for (id, var e) in saved where validIDs.contains(id) {
+            if e.done {
+                if let doneAt = e.doneAt, now.timeIntervalSince(doneAt) < 3 * 3600 { restored[id] = e }
+            } else if let startedAt = e.startedAt {
+                let remaining = e.remaining(at: now)
+                if remaining <= 0 {
+                    let end = startedAt.addingTimeInterval(Double(e.total) - e.pausedElapsed)
+                    guard now.timeIntervalSince(end) < 6 * 3600 else { continue }
+                    e.startedAt = nil; e.pausedElapsed = Double(e.total); e.done = true; e.doneAt = end
+                    missedWhileAway.append(id)
+                }
+                restored[id] = e
+            } else if e.started {
+                restored[id] = e
+            }
+        }
+        entries = restored
+        restoring = false
+        persist()
+        for (id, e) in restored where e.running { watchCountdown(id, sound: nil) }
+    }
+
+    /// Clears every timer of this recipe (used when a finished recipe is reset).
+    func resetAll() {
+        for (id, e) in entries { reset(id, total: e.total) }
+        entries = [:]
+    }
+
+    /// Timers for the floating bubbles: running, paused mid-way, or just finished.
+    var activeIDs: [String] {
+        entries.filter { $0.value.started || $0.value.done }.keys.sorted()
+    }
+
+    func dismiss(_ id: String) {
+        guard let e = entries[id], e.done else { return }
+        entries[id] = Entry(total: e.total, generation: e.generation + 1)
     }
 
     isolated deinit {
@@ -99,7 +163,12 @@ final class StepTimers {
         e.started = true
         e.generation += 1
         entries[id] = e
+        watchCountdown(id, sound: sound)
+    }
 
+    /// Waits for a running timer to reach zero and flips it to "done".
+    private func watchCountdown(_ id: String, sound: String?) {
+        guard let e = entries[id], e.running else { return }
         let remaining = e.remaining(at: Date())
         let generation = e.generation
         Task {
@@ -109,11 +178,13 @@ final class StepTimers {
             current.startedAt = nil
             current.pausedElapsed = Double(current.total)
             current.done = true
+            current.doneAt = Date()
             entries[id] = current
             finishActivity(id)
             // With a system timer the alarm itself rings. Otherwise play the sound here, unless
             // the app was suspended and the notification already rang.
             if let sound, Date().timeIntervalSince(deadline) < 2 { SoundPlayer.shared.play(sound) }
+            onFinished?(id)
         }
     }
 
@@ -221,8 +292,10 @@ final class StepTimers {
                 finished.startedAt = nil
                 finished.pausedElapsed = Double(e.total)
                 finished.done = true
+                finished.doneAt = Date()
                 finished.generation += 1
                 entries[id] = finished
+                onFinished?(id)
             case nil where e.alarmSeen && e.started && e.remaining(at: Date()) > 1.5:
                 // Cancelled from the Live Activity: back to the initial state.
                 entries[id] = Entry(total: e.total, generation: e.generation + 1)
@@ -302,7 +375,8 @@ final class StepTimers {
 
     /// `formatTime(sec)` → "MM:SS"
     static func format(_ seconds: Int) -> String {
-        String(format: "%02d:%02d", seconds / 60, seconds % 60)
+        if seconds >= 3600 { return String(format: "%d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60) }
+        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 }
 

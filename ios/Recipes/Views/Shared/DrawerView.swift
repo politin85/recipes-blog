@@ -92,6 +92,14 @@ struct DrawerView: View {
             } current: {
                 SoundOption.all.first { $0.id == app.timerSound }?.label ?? ""
             }
+
+            Toggle(isOn: $app.cookAutoRead) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("🗣 הקראה אוטומטית").font(.rubik(14)).foregroundStyle(Theme.inkLight)
+                    Text("במצב בישול").font(.rubik(12)).foregroundStyle(Theme.inkMuted)
+                }
+            }
+            .tint(Theme.terracotta)
         }
         .padding(.horizontal, 20)
         .padding(.top, 16)

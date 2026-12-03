@@ -135,6 +135,15 @@ struct NutritionCard: View {
 struct RelatedSection: View {
     @Environment(AppModel.self) private var app
     let recipes: [Recipe]
+    var category: String?
+    private var cooked: [Int] { (UserDefaults.standard.array(forKey: "recipesCooked") as? [Int]) ?? [] }
+    /// Same category first, like the web.
+    private var ordered: [Recipe] {
+        recipes.enumerated().sorted { a, b in
+            let ca = a.element.category == category, cb = b.element.category == category
+            return ca != cb ? ca : a.offset < b.offset
+        }.map(\.element)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -145,7 +154,7 @@ struct RelatedSection: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 16) {
-                    ForEach(recipes) { recipe in
+                    ForEach(ordered) { recipe in
                         card(recipe)
                             .containerRelativeFrame(.horizontal) { width, _ in width * 0.7 - 8 }
                             .onTapGesture { app.openRecipe(recipe.id) }
@@ -169,6 +178,16 @@ struct RelatedSection: View {
             .frame(maxWidth: .infinity)
             .background(Theme.terracottaPale)
             .clipped()
+            .overlay(alignment: .topLeading) {
+                if cooked.contains(recipe.id) {
+                    Text("✓ הכנתי")
+                        .font(.rubik(11.5, .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Theme.olive, in: Capsule())
+                        .padding(8)
+                }
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(recipe.title)
@@ -177,7 +196,7 @@ struct RelatedSection: View {
                     .multilineTextAlignment(.leading)
                     .lineLimit(3)
                 if recipe.totalMinutes > 0 {
-                    Text("⏱ \(recipe.totalMinutes) דק'")
+                    Text("⏱ " + Amount.duration(recipe.totalMinutes))
                         .font(.rubik(12.5))
                         .foregroundStyle(Theme.inkMuted)
                 }

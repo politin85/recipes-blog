@@ -2,17 +2,51 @@ import Foundation
 
 /// Faithful ports of the quantity and step-text helpers in recipe.html.
 enum Amount {
-    /// `formatAmount(n)`: rounds to the nearest quarter and renders ¼ ½ ¾.
-    static func format(_ n: Double) -> String {
+    private static let weightUnits: Set<String> = ["גרם", "ג׳", "ג'", "גר'", "מ״ל", "מ\"ל", "מל"]
+    private static let bigUnits: Set<String> = ["ליטר", "קילו", "ק\"ג", "ק״ג"]
+    private static let spoonPrefixes = ["כף", "כפות", "כפית", "כפיות", "כוס", "כוסות"]
+
+    static func isWeight(_ unit: String?) -> Bool { weightUnits.contains((unit ?? "").trimmed) }
+    static func isBig(_ unit: String?) -> Bool { bigUnits.contains((unit ?? "").trimmed) }
+    static func isWeightOrBig(_ unit: String?) -> Bool { isWeight(unit) || isBig(unit) }
+
+    /// JS `Math.round`
+    private static func jsRound(_ x: Double) -> Double { (x + 0.5).rounded(.down) }
+
+    /// `roundForUnit(n, unit)`: grams/ml whole (½ under 10), spoons/cups/litres quarters, the rest halves.
+    static func roundForUnit(_ n: Double, _ unit: String?) -> Double {
+        let u = (unit ?? "").trimmed
+        if weightUnits.contains(u) { return n < 10 ? max(0.5, jsRound(n * 2) / 2) : jsRound(n) }
+        if spoonPrefixes.contains(where: { u.hasPrefix($0) }) || bigUnits.contains(u) { return max(0.25, jsRound(n * 4) / 4) }
+        return max(0.5, jsRound(n * 2) / 2)
+    }
+
+    /// `fracNum(n)`: 1.5 → "1½", 0.25 → "¼", 3 → "3".
+    static func fracNum(_ n: Double) -> String {
+        let whole = (n + 1e-9).rounded(.down)
+        let frac = jsRound((n - whole) * 100) / 100
+        if frac == 0 { return String(Int(whole)) }
+        let glyphs: [Double: String] = [0.25: "¼", 0.5: "½", 0.75: "¾"]
+        guard let g = glyphs[frac] else { return jsString(jsRound(n * 100) / 100) }
+        return whole > 0 ? "\(Int(whole))\(g)" : g
+    }
+
+    /// JS `String(number)` for the values fracNum can produce.
+    private static func jsString(_ d: Double) -> String {
+        d == d.rounded() ? String(Int(d)) : String(d)
+    }
+
+    /// `formatAmount(n, unit)`
+    static func format(_ n: Double, unit: String?) -> String {
         if n == 0 || n.isNaN { return "" }
-        let rounded = (n * 4 + 0.5).rounded(.down) / 4   // Math.round
-        let whole = rounded.rounded(.down)
-        let frac = rounded - whole
-        let wholeStr = String(Int(whole))
-        let fracs: [Double: String] = [0.25: "¼", 0.5: "½", 0.75: "¾"]
-        if frac == 0 { return wholeStr }
-        if whole == 0 { return fracs[frac] ?? String(format: "%.2f", rounded) }
-        return wholeStr + (fracs[frac] ?? "+" + String(format: "%.2f", frac))
+        return fracNum(roundForUnit(n, unit))
+    }
+
+    /// `formatDuration(min)`: "45 דק'" under an hour, otherwise quarter hours "6¼ ש'".
+    static func duration(_ minutes: Int) -> String {
+        if minutes <= 0 { return "" }
+        if minutes < 60 { return "\(minutes) דק'" }
+        return "\(fracNum(jsRound(Double(minutes) / 15) / 4)) ש'"
     }
 
     /// JavaScript `parseFloat`: parses the leading numeric prefix, NaN otherwise.
@@ -27,13 +61,13 @@ enum Amount {
     /// `ing.amount ? formatAmount(parseFloat(ing.amount) * ratio) : ''`
     static func scaled(_ ingredient: RecipeIngredient, ratio: Double) -> String {
         guard let amount = ingredient.amount, !amount.isEmpty else { return "" }
-        return format(parseFloat(amount) * ratio)
+        return format(parseFloat(amount) * ratio, unit: ingredient.unit)
     }
 
     /// The ingredient-list amount cell: `${amt}${ing.unit ? ' ' + ing.unit : ''}`
     static func listText(_ ingredient: RecipeIngredient, ratio: Double) -> String {
         let amt = scaled(ingredient, ratio: ratio)
-        if let unit = ingredient.unit, !unit.isEmpty { return amt + " " + unit }
+        if let unit = ingredient.unit, !unit.isEmpty { return amt.isEmpty ? unit : amt + "\u{00A0}" + unit }
         return amt
     }
 }
@@ -50,7 +84,7 @@ enum StepText {
         pattern: "\\s*\\(\\s*[0-9.,½¼¾⅓⅔]+\\s*[-–]?\\s*[0-9.,½¼¾⅓⅔]*\\s*(?:גרם|מ״ל|מ\"ל|כף|כפיות?|כפות|ק״ג|ק\"ג|ליטר|יחידות?|יח׳|יח'|ס\"מ|°C|מעלות|ג׳|ג'|מל|כוס|כוסות|קורט|לפי הטעם|לפי הצורך)\\s*\\)",
         options: [.caseInsensitive]
     )
-    private static let multiSpaceRE = try! NSRegularExpression(pattern: "\\s{2,}")
+    private static let multiSpaceRE = try! NSRegularExpression(pattern: "[ \\t]{2,}")
     private static let cleanRE = try! NSRegularExpression(
         pattern: "\\s*\\([^)]*(?:גרם|מ״ל|מ\"ל|כף|כפית|ק״ג|ק\"ג|ליטר|יחידות?|ס\"מ|ס״מ|יח'|יח׳)[^)]*\\)"
     )
@@ -142,10 +176,10 @@ enum StepText {
                 var amtStr = ""
                 if !amt.isEmpty {
                     amtStr = " (" + amt
-                    if let unit = ing.unit, !unit.isEmpty { amtStr += " " + unit }
+                    if let unit = ing.unit, !unit.isEmpty { amtStr += "\u{00A0}" + unit }
                     amtStr += ")"
                 }
-                out += "\(p1)\(p2)<strong>\(displayName)\(p4)</strong><span style=\"color:var(--ink-muted);font-weight:400\">\(amtStr)</span>"
+                out += "\(p1)\(p2)<strong>\(displayName)\(p4)</strong><span class=\"step-amt\">\(amtStr)</span>"
                 last = m.range.location + m.range.length
             }
             out += ns.substring(from: last)
@@ -211,4 +245,8 @@ enum StepText {
         append(ns.substring(from: last))
         return runs
     }
+}
+
+extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }

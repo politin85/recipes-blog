@@ -13,11 +13,13 @@ private func decode<T: Decodable>(_ json: String, as type: T.Type = T.self) thro
 /// HighlightFixtures.json is produced by scripts/make_highlight_fixtures.js, which runs the
 /// functions lifted from recipe.html over every live recipe.
 private struct Fixtures: Decodable {
-    struct AmountCase: Decodable { let n: Double; let text: String }
-    struct Case: Decodable { let servings: Int; let html: String }
+    struct AmountCase: Decodable { let n: Double; let unit: String?; let text: String }
+    struct DurationCase: Decodable { let m: Int; let text: String }
+    struct Case: Decodable { let ratio: Double; let html: String }
     struct Step: Decodable { let text: String; let cleaned: String; let mentions: [Bool]; let cases: [Case] }
     struct Recipe: Decodable { let id: Int; let servings: Int?; let ingredients: [RecipeIngredient]; let steps: [Step] }
     let amounts: [AmountCase]
+    let durations: [DurationCase]
     let recipes: [Recipe]
 
     static func load() throws -> Fixtures {
@@ -29,7 +31,13 @@ private struct Fixtures: Decodable {
 @Suite struct WebParityTests {
     @Test func formatAmountMatchesWebsite() throws {
         for c in try Fixtures.load().amounts {
-            #expect(Amount.format(c.n) == c.text, "formatAmount(\(c.n))")
+            #expect(Amount.format(c.n, unit: c.unit) == c.text, "formatAmount(\(c.n), \(c.unit ?? "nil"))")
+        }
+    }
+
+    @Test func formatDurationMatchesWebsite() throws {
+        for c in try Fixtures.load().durations {
+            #expect(Amount.duration(c.m) == c.text, "formatDuration(\(c.m))")
         }
     }
 
@@ -46,13 +54,10 @@ private struct Fixtures: Decodable {
         #expect(fixtures.recipes.count > 20)
         var checked = 0
         for recipe in fixtures.recipes {
-            let base = Double(max(1, recipe.servings ?? 1))
             for step in recipe.steps {
-                for (i, c) in step.cases.enumerated() {
-                    // The first case is the initial render (raw text); the others follow a servings change.
-                    let source = i == 0 ? step.text : StepText.clean(step.text)
-                    let html = StepText.highlightHTML(source, ingredients: recipe.ingredients, ratio: Double(c.servings) / base)
-                    #expect(html == c.html, "recipe \(recipe.id), servings \(c.servings)")
+                for c in step.cases {
+                    let html = StepText.highlightHTML(StepText.clean(step.text), ingredients: recipe.ingredients, ratio: c.ratio)
+                    #expect(html == c.html, "recipe \(recipe.id), ratio \(c.ratio)")
                     checked += 1
                 }
             }
@@ -79,7 +84,7 @@ private struct Fixtures: Decodable {
     @Test func injectsScaledAmountsAfterMentions() {
         let html = StepText.highlightHTML("מערבבים את הקמח והמלח.", ingredients: [flour, salt], ratio: 2)
         let text = StepText.runs(fromHTML: html).map(\.text).joined()
-        #expect(text == "מערבבים את הקמח (1000 גרם) והמלח (1 כפית).")
+        #expect(text == "מערבבים את הקמח (1000\u{00A0}גרם) והמלח (1\u{00A0}כפית).")
     }
 
     @Test func runsCarryStyles() {
@@ -87,7 +92,7 @@ private struct Fixtures: Decodable {
         #expect(runs == [
             .init(text: "מוסיפים ", style: .plain),
             .init(text: "מלח", style: .strong),
-            .init(text: " (½ כפית)", style: .muted),
+            .init(text: " (½\u{00A0}כפית)", style: .muted),
         ])
     }
 
@@ -96,7 +101,7 @@ private struct Fixtures: Decodable {
         let second = RecipeIngredient(id: 2, name: "מים", amount: "50", unit: "מ״ל")
         let html = StepText.highlightHTML("מים, ועוד מים, ושוב מים", ingredients: [first, second], ratio: 1)
         let text = StepText.runs(fromHTML: html).map(\.text).joined()
-        #expect(text == "מים (100 מ״ל), ועוד מים (50 מ״ל), ושוב מים (50 מ״ל)")
+        #expect(text == "מים (100\u{00A0}מ״ל), ועוד מים (50\u{00A0}מ״ל), ושוב מים (50\u{00A0}מ״ל)")
     }
 
     @Test func stripsAmountsAlreadyInText() {

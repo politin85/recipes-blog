@@ -37,7 +37,7 @@ struct RecipeView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    RecipeHero(recipe: recipe) { visible in
+                    RecipeHero(model: model, recipe: recipe) { visible in
                         withAnimation(.easeInOut(duration: 0.25)) { stickyTitleVisible = !visible }
                     }
 
@@ -55,12 +55,11 @@ struct RecipeView: View {
                         }
                         .padding(.bottom, 32)
 
-                        StepsSection(model: model, recipe: recipe) { stepID in
-                            withAnimation { proxy.scrollTo("step-\(stepID)", anchor: .center) }
-                        }
+                        StepsSection(model: model, recipe: recipe)
 
                         NotesCard(model: model, notes: recipe.notes)
                             .padding(.top, 32)
+                            .id("notes")
 
                         if let nutrition = model.nutrition {
                             NutritionCard(nutrition: nutrition)
@@ -68,7 +67,7 @@ struct RecipeView: View {
                         }
 
                         if !recipe.related.isEmpty {
-                            RelatedSection(recipes: recipe.related)
+                            RelatedSection(recipes: recipe.related, category: recipe.category)
                                 .padding(.top, 32)
                         }
                     }
@@ -82,6 +81,30 @@ struct RecipeView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .onChange(of: model.scrollRequest?.nonce) { _, _ in
+                guard let target = model.scrollRequest?.target else { return }
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    if target == -1 { proxy.scrollTo("notes", anchor: .center) }
+                    else { proxy.scrollTo("step-\(target)", anchor: UnitPoint(x: 0.5, y: 0.12)) }
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !recipe.steps.isEmpty { StickyCookBar(model: model) }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                TimerBubbles(model: model)
+                    .padding(.trailing, 14)
+                    .padding(.bottom, 90)
+            }
+            .overlay(alignment: .bottom) {
+                ToastView(model: model).padding(.bottom, 92)
+            }
+            .overlay {
+                if model.showFinish { FinishOverlay(model: model, title: recipe.title) }
+            }
+            .fullScreenCover(isPresented: Binding(get: { model.cookMode }, set: { if !$0 { model.closeCookMode() } })) {
+                CookModeView(model: model, recipe: recipe)
+            }
             .overlay(alignment: .top) {
                 ZStack(alignment: .top) {
                     if stickyTitleVisible {
@@ -109,6 +132,7 @@ struct RecipeView: View {
 
 struct RecipeHero: View {
     @Environment(AppModel.self) private var app
+    let model: RecipeModel
     let recipe: Recipe
     let onTitleVisibility: (Bool) -> Void
 
@@ -143,19 +167,20 @@ struct RecipeHero: View {
             stats
 
             let isFav = app.isFavorite(recipe.id)
-            Button {
-                app.toggleFavorite(recipe.id)
-            } label: {
-                Text(isFav ? "⭐ במועדפים" : "☆ הוסף למועדפים")
-                    .font(.rubik(14.1, .semibold))
-                    .foregroundStyle(.white)
-                    .textStroke()
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(.white.opacity(isFav ? 0.25 : 0.12), in: Capsule())
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 1.5))
+            HStack(spacing: 8) {
+                Button {
+                    app.toggleFavorite(recipe.id)
+                } label: {
+                    heroPill(isFav ? "⭐ במועדפים" : "☆ הוסף למועדפים", on: isFav)
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(.selection, trigger: isFav)
+
+                ShareLink(item: model.shareURL, subject: Text(recipe.title), message: Text(model.shareText)) {
+                    heroPill("↗ שתף", on: false)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             .padding(.top, 16)
         }
         .padding(.trailing, 12)
@@ -173,6 +198,17 @@ struct RecipeHero: View {
         .clipped()
     }
 
+    private func heroPill(_ title: String, on: Bool) -> some View {
+        Text(title)
+            .font(.rubik(14.1, .semibold))
+            .foregroundStyle(.white)
+            .textStroke()
+            .padding(.horizontal, 20)
+            .frame(minHeight: 40)
+            .background(.white.opacity(on ? 0.25 : 0.12), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 1.5))
+    }
+
     /// `.hero-strip`: white stroked text on a translucent dark band.
     private func strip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
@@ -187,15 +223,15 @@ struct RecipeHero: View {
     private var stats: some View {
         FlowLayout(spacing: 10, lineSpacing: 6) {
             if let prep = recipe.prepTime, prep > 0 {
-                stat("הכנה", "\(prep) דק'")
+                stat("הכנה", Amount.duration(prep))
                 separator
             }
             if let cook = recipe.cookTime, cook > 0 {
-                stat("בישול/אפייה", "\(cook) דק'")
+                stat("בישול/אפייה", Amount.duration(cook))
                 separator
             }
             if recipe.totalMinutes > 0 {
-                stat("סה\"כ", "\(recipe.totalMinutes) דק'")
+                stat("סה\"כ", Amount.duration(recipe.totalMinutes))
                 separator
             }
             if let servings = recipe.servings, servings > 0 {
@@ -257,107 +293,180 @@ struct RecipeHero: View {
 struct StoryBlock: View {
     let text: String
 
+    /// The first sentence (12–180 chars, ending in . ! ?) becomes a pull quote, like the web.
+    private var parts: (quote: String?, rest: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let m = t.firstMatch(of: /^([^\n]{12,180}?[.!?])\s+([\s\S]+)$/) {
+            return (String(m.1), String(m.2))
+        }
+        return (nil, t)
+    }
+
     var body: some View {
-        Text(text)
-            .font(.rubik(16.8))
-            .foregroundStyle(Theme.inkLight)
-            .lineSpacing(13)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(.white)
-            .overlay(alignment: .leading) { Rectangle().fill(Theme.terracotta).frame(width: 4) }
-            .clipShape(RoundedRectangle(cornerRadius: Theme.radiusLg))
-            .shadowSm()
+        let parts = parts
+        VStack(alignment: .leading, spacing: 4) {
+            Text("הסיפור מאחורי המתכון")
+                .font(.rubik(12.5, .semibold))
+                .foregroundStyle(Theme.terracotta)
+            if let quote = parts.quote {
+                Text("\u{201D}")
+                    .font(.custom("Georgia", size: 64))
+                    .foregroundStyle(Theme.terracotta)
+                    .frame(height: 34, alignment: .top)
+                    .clipped()
+                Text(quote)
+                    .font(.display(21.6))
+                    .foregroundStyle(Theme.ink)
+                    .lineSpacing(6)
+                    .padding(.bottom, 8)
+            }
+            Text(parts.rest)
+                .font(.rubik(16.8))
+                .foregroundStyle(Theme.inkLight)
+                .lineSpacing(13)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(.white)
+        .overlay(alignment: .leading) { Rectangle().fill(Theme.terracotta).frame(width: 4) }
+        .clipShape(RoundedRectangle(cornerRadius: Theme.radiusLg))
+        .shadowSm()
     }
 }
 
 // MARK: - Sidebar cards
 
 struct IngredientsCard: View {
-    @Bindable var model: RecipeModel
+    let model: RecipeModel
     let recipe: Recipe
-
-    @State private var servingsText = ""
-    @FocusState private var servingsFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            servingsControl
+            ServingsControl(model: model)
+                .padding(.bottom, 16)
+                .overlay(alignment: .bottom) { Rectangle().fill(Theme.sand).frame(height: 1) }
                 .padding(.bottom, 20)
 
-            CardHeading(title: "מרכיבים")
-
-            VStack(spacing: 0) {
-                ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
-                    row(index, ingredient, isLast: index == recipe.ingredients.count - 1)
+            HStack(alignment: .firstTextBaseline) {
+                CardHeading(title: "מרכיבים")
+                Text("\(model.progress.checked.count)/\(recipe.ingredients.count)")
+                    .font(.rubik(12.8, .medium).monospacedDigit())
+                    .foregroundStyle(Theme.inkMuted)
+                    .environment(\.layoutDirection, .leftToRight)
+                Spacer()
+                Button(model.allChecked ? "נקה סימונים" : "סמן הכל") {
+                    withAnimation(.snappy) { model.toggleAllIngredients() }
                 }
+                .font(.rubik(13.1, .semibold))
+                .foregroundStyle(Theme.terracotta)
             }
+
+            IngredientRows(model: model, recipe: recipe)
         }
         .padding(24)
         .card()
-        .onAppear { servingsText = String(model.currentServings) }
-        .onChange(of: model.currentServings) { _, value in servingsText = String(value) }
-        .onChange(of: servingsFocused) { _, focused in if !focused { commitServings() } }
     }
+}
 
-    private func commitServings() {
-        if let value = Int(servingsText.trimmingCharacters(in: .whitespaces)), value >= 1 {
-            model.setServings(value)
-        }
-        servingsText = String(model.currentServings)
-    }
+/// −/+ stepper and ½× 1× 2× against the original recipe.
+struct ServingsControl: View {
+    let model: RecipeModel
 
-    private var servingsControl: some View {
-        FlowLayout(spacing: 12) {
-            TextField("", text: $servingsText)
-                .font(.rubik(16, .semibold))
-                .foregroundStyle(Theme.ink)
-                .multilineTextAlignment(.center)
-                .keyboardType(.numberPad)
-                .focused($servingsFocused)
-                .frame(width: 58, height: 34)
-                .background(.white, in: RoundedRectangle(cornerRadius: Theme.radius))
-                .overlay(RoundedRectangle(cornerRadius: Theme.radius)
-                    .strokeBorder(servingsFocused ? Theme.terracotta : Theme.sandDark, lineWidth: 1.5))
-                .toolbar {
-                    if servingsFocused {
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button("סיום") { servingsFocused = false }
-                        }
-                    }
-                }
-                .accessibilityLabel("מנות")
-
-            Text("מנות")
-                .font(.rubik(13.6))
-                .foregroundStyle(Theme.inkMuted)
-
+    var body: some View {
+        FlowLayout(spacing: 10) {
+            Text("כמות").font(.rubik(13.6)).foregroundStyle(Theme.inkMuted)
+            HStack(spacing: 0) {
+                stepButton("minus", -1, "פחות מנות")
+                Text(model.servingsText)
+                    .font(.rubik(17, .semibold).monospacedDigit())
+                    .foregroundStyle(Theme.ink)
+                    .frame(minWidth: 36)
+                    .contentTransition(.numericText())
+                stepButton("plus", 1, "יותר מנות")
+            }
+            .overlay(Capsule().strokeBorder(Theme.sandDark, lineWidth: 1.5))
+            Text("מנות").font(.rubik(13.6)).foregroundStyle(Theme.inkMuted)
             HStack(spacing: 4) {
-                multiplier("½x", .half)
-                multiplier("1x", .one)
-                multiplier("2x", .two)
+                multiplier("½×", 0.5)
+                multiplier("1×", 1)
+                multiplier("2×", 2)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .sensoryFeedback(.selection, trigger: model.ratio)
+    }
+
+    private func stepButton(_ icon: String, _ dir: Int, _ label: String) -> some View {
+        Button {
+            withAnimation(.snappy) { model.stepServings(dir) }
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.terracotta)
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func multiplier(_ title: String, _ r: Double) -> some View {
+        let active = model.isRatio(r)
+        return Button(title) {
+            withAnimation(.snappy) { model.setRatio(r) }
+        }
+        .buttonStyle(PillButtonStyle(
+            fill: active ? Theme.terracotta : .white,
+            border: active ? Theme.terracotta : Theme.sandDark,
+            foreground: active ? .white : Theme.inkMuted,
+            fontSize: 13.1, horizontalPadding: 12, verticalPadding: 6
+        ))
+    }
+}
+
+/// The ingredient checklist rows (also used in cook mode's ingredients sheet).
+struct IngredientRows: View {
+    let model: RecipeModel
+    let recipe: Recipe
+
+    var body: some View {
+        let base = model.bakersBase
+        VStack(spacing: 0) {
+            if base > 0 {
+                HStack(spacing: 12) {
+                    Spacer()
+                    Text("כמות")
+                    Text("% אופה").frame(width: 46, alignment: .trailing)
+                }
+                .font(.rubik(11))
+                .foregroundStyle(Theme.inkMuted)
+                .padding(.bottom, 2)
+            }
+            ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
+                row(index, ingredient, base: base, isLast: index == recipe.ingredients.count - 1)
             }
         }
     }
 
-    private func multiplier(_ title: String, _ m: RecipeModel.Multiplier) -> some View {
-        Button(title) {
-            servingsFocused = false
-            model.applyMultiplier(m)
-        }
-        .buttonStyle(PillButtonStyle(foreground: Theme.inkMuted, fontSize: 13.1, horizontalPadding: 12, verticalPadding: 4))
-        .environment(\.layoutDirection, .leftToRight)
-    }
+    private func row(_ index: Int, _ ingredient: RecipeIngredient, base: Double, isLast: Bool) -> some View {
+        let checked = model.isChecked(index)
+        let amount = Amount.scaled(ingredient, ratio: model.ratio)
+        return HStack(alignment: .center, spacing: 12) {
+            ZStack {
+                Circle().strokeBorder(checked ? Theme.terracotta : Theme.sandDark, lineWidth: 1.5)
+                if checked {
+                    Circle().fill(Theme.terracotta)
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(width: 22, height: 22)
 
-    private func row(_ index: Int, _ ingredient: RecipeIngredient, isLast: Bool) -> some View {
-        let checked = model.checkedIngredients.contains(index)
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ingredient.label)
                     .font(.rubik(15.2))
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(checked ? Theme.inkMuted.opacity(0.7) : Theme.ink)
                     .strikethrough(checked, color: Theme.terracotta)
                 if let note = ingredient.note, !note.isEmpty {
                     Text(note)
@@ -367,22 +476,39 @@ struct IngredientsCard: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            Spacer(minLength: 8)
-            Text(Amount.listText(ingredient, ratio: model.ratio))
-                .font(.rubik(14.1, .medium))
-                .foregroundStyle(Theme.inkMuted)
-                .lineLimit(1)
-                .fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                if !amount.isEmpty {
+                    Text(amount).font(.rubik(15.5, .semibold).monospacedDigit())
+                        .foregroundStyle(checked ? Theme.inkMuted.opacity(0.7) : Theme.ink)
+                        .contentTransition(.numericText())
+                }
+                if let unit = ingredient.unit, !unit.isEmpty {
+                    Text(unit).font(.rubik(12.5)).foregroundStyle(Theme.inkMuted)
+                }
+            }
+            .lineLimit(1)
+            .fixedSize()
+
+            if base > 0 {
+                Text(model.bakersPercent(ingredient, base: base))
+                    .font(.rubik(12.5).monospacedDigit())
+                    .foregroundStyle(Theme.olive)
+                    .frame(width: 46, alignment: .trailing)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
         }
-        .padding(.vertical, 12)
-        .opacity(checked ? 0.42 : 1)
+        .padding(.vertical, 11)
         .overlay(alignment: .bottom) {
             if !isLast { Rectangle().fill(Theme.sand).frame(height: 1) }
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            if checked { model.checkedIngredients.remove(index) } else { model.checkedIngredients.insert(index) }
+            withAnimation(.spring(duration: 0.25)) { model.toggleIngredient(index) }
         }
+        .sensoryFeedback(.selection, trigger: checked)
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(checked ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -394,7 +520,7 @@ struct TagsCard: View {
         VStack(alignment: .leading, spacing: 0) {
             CardHeading(title: "תגיות")
             FlowLayout(spacing: 8) {
-                ForEach(tags, id: \.self) { TagChip(text: $0, fontSize: 12.8, horizontalPadding: 16) }
+                ForEach(tags, id: \.self) { TagChip(text: "#" + $0, fontSize: 12.8, horizontalPadding: 16) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

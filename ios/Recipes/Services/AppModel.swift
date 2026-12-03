@@ -39,6 +39,10 @@ final class AppModel {
     var timerSound: String {
         didSet { UserDefaults.standard.set(timerSound, forKey: "timerSound") }
     }
+    /// Cook mode reads each step aloud when it appears (`cookAutoRead`).
+    var cookAutoRead: Bool {
+        didSet { UserDefaults.standard.set(cookAutoRead, forKey: "cookAutoRead") }
+    }
 
     var siteName = "מתכונים מחושבים"
     var heroImageURL: String?
@@ -49,6 +53,7 @@ final class AppModel {
         viewMode = ViewMode(rawValue: defaults.string(forKey: "recipeViewMode") ?? "") ?? .list
         narrationVoice = defaults.string(forKey: "narrationVoice") ?? ""
         timerSound = defaults.string(forKey: "timerSound") ?? "bell"
+        cookAutoRead = defaults.bool(forKey: "cookAutoRead")
         #if DEBUG
         applyDebugLaunchArguments()
         #endif
@@ -69,6 +74,13 @@ final class AppModel {
         }
         if args.contains("-drawer") { drawerOpen = true }
         if args.contains("-favorites") { favoritesMode = true }
+        if args.contains("-resetProgress") {
+            let defaults = UserDefaults.standard
+            for key in defaults.dictionaryRepresentation().keys
+            where key.hasPrefix("recipeProgress.") || key.hasPrefix("recipeTimers.") || key == "recipesCooked" {
+                defaults.removeObject(forKey: key)
+            }
+        }
     }
     #endif
 

@@ -53,7 +53,7 @@ struct RecipeListCard: View {
                             .background(Theme.terracotta, in: Capsule())
                     }
                     if recipe.totalMinutes > 0 {
-                        MetaItem(icon: "clock", text: "\(recipe.totalMinutes) דק'", fontSize: 12.8)
+                        MetaItem(icon: "clock", text: Amount.duration(recipe.totalMinutes), fontSize: 12.8)
                     }
                     if let difficulty = recipe.difficulty {
                         DifficultyBadge(difficulty: difficulty)
@@ -126,7 +126,7 @@ struct RecipeGridCard: View {
 
                 HStack(spacing: 16) {
                     if recipe.totalMinutes > 0 {
-                        MetaItem(icon: "clock", text: "\(recipe.totalMinutes) דק'")
+                        MetaItem(icon: "clock", text: Amount.duration(recipe.totalMinutes))
                     }
                     if let servings = recipe.servings, servings > 0 {
                         MetaItem(icon: "person.2", text: "\(servings)")

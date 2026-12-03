@@ -95,28 +95,29 @@ final class WalkthroughUITests: XCTestCase {
     }
 
     func testRecipeScalingCookModeAndTimer() {
-        // Recipe 99 has 11 steps and a 20-second timer; recipe ids are stable in the live database.
-        app.launchArguments = ["-route", "recipe/99"]
+        // Recipe 99 has 11 steps and a 60-second timer; recipe ids are stable in the live database.
+        app.launchArguments = ["-route", "recipe/99", "-resetProgress"]
         app.launch()
-        XCTAssertTrue(text("מרכיבים").waitForExistence(timeout: 20), "recipe should load")
+        XCTAssertTrue(app.buttons["2×"].waitForExistence(timeout: 20), "recipe should load")
         app.tap() // lets the interruption monitor answer the notification prompt
         shot("20-recipe-top")
 
-        scrollTo(app.buttons["2x"])
-        app.buttons["2x"].tap()
+        scrollTo(app.buttons["2×"])
+        app.buttons["2×"].tap()
         shot("21-recipe-doubled")
 
-        let cook = app.buttons["👨‍🍳 מצב בישול"]
-        scrollTo(cook)
+        let cook = app.buttons["👨‍🍳 מצב בישול"].firstMatch
+        XCTAssertTrue(cook.waitForExistence(timeout: 5), "sticky cook bar")
         shot("22-recipe-steps")
         cook.tap()
-        XCTAssertTrue(app.buttons["✕ צא ממצב בישול"].waitForExistence(timeout: 5))
-        XCTAssertTrue(text("שלב 1 מתוך 11").waitForExistence(timeout: 5))
+        let exit = app.buttons["יציאה ממצב בישול"]
+        XCTAssertTrue(exit.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "שלב 1 מתוך 11")).firstMatch.waitForExistence(timeout: 5))
         shot("23-cook-mode")
-        app.buttons["הבא →"].firstMatch.tap()
-        XCTAssertTrue(text("שלב 2 מתוך 11").waitForExistence(timeout: 5))
+        app.buttons["הבא ›"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "שלב 2 מתוך 11")).firstMatch.waitForExistence(timeout: 5))
         shot("24-cook-mode-step2")
-        app.buttons["✕ צא ממצב בישול"].tap()
+        exit.tap()
 
         // Run the short timer on the last step to completion.
         let start = app.buttons.matching(identifier: "▶ הפעל טיימר")
@@ -127,7 +128,7 @@ final class WalkthroughUITests: XCTestCase {
         last.tap()
         XCTAssertTrue(app.buttons["⏸ עצור"].waitForExistence(timeout: 5))
         shot("25-timer-running")
-        XCTAssertTrue(app.buttons["✓ הסתיים"].waitForExistence(timeout: 40), "timer should finish")
+        XCTAssertTrue(app.buttons["✓ הסתיים"].waitForExistence(timeout: 80), "timer should finish")
         shot("26-timer-done")
 
         scrollTo(text("על בסיס נתוני USDA FoodData Central"))
@@ -150,7 +151,7 @@ final class WalkthroughUITests: XCTestCase {
     }
 
     func testTimerRunsAsSystemTimer() {
-        app.launchArguments = ["-route", "recipe/99"]
+        app.launchArguments = ["-route", "recipe/99", "-resetProgress"]
         app.launch()
         XCTAssertTrue(text("מרכיבים").waitForExistence(timeout: 20), "recipe should load")
         allowSystemPrompt()
@@ -184,7 +185,7 @@ final class WalkthroughUITests: XCTestCase {
     }
 
     func testNarrationUsesDeviceVoice() {
-        app.launchArguments = ["-route", "recipe/99"]
+        app.launchArguments = ["-route", "recipe/99", "-resetProgress"]
         app.launch()
         XCTAssertTrue(text("מרכיבים").waitForExistence(timeout: 20), "recipe should load")
         allowSystemPrompt()

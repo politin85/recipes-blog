@@ -17,13 +17,13 @@ function slice(from, to) {
 }
 
 const source = [
-  slice('function formatAmount(n)', '// Servings controls'),
-  slice('function cleanStepText(text)', 'function renderSteps()'),
-  slice('const _AMOUNT_STRIP_RE', 'function toggleStepOpen(sid)'),
+  slice('const FRACS', '// ── Hero'),
+  slice('function cleanStepText(text)', 'function stepTimerList(s)'),
+  slice('const _AMOUNT_STRIP_RE', 'function setOpen(sid, open)'),
 ].join('\n');
 
 const site = new Function(`
-  let recipe, currentServings, baseServings;
+  let recipe, ratio = 1;
   ${source}
   function mentions(ing, text) {
     const variants = [...new Set([ing.display_name, ing.name].filter(Boolean).map(n => n.trim()).filter(Boolean))]
@@ -35,10 +35,11 @@ const site = new Function(`
   }
   return {
     formatAmount,
+    formatDuration,
     cleanStepText,
     mentions,
-    highlight(r, servings, text) {
-      recipe = r; baseServings = r.servings || 1; currentServings = servings;
+    highlight(r, rt, text) {
+      recipe = r; ratio = rt;
       return highlightIngredients(text);
     },
   };
@@ -46,11 +47,14 @@ const site = new Function(`
 
 (async () => {
   const list = await (await fetch(`${API}/api/recipes`)).json();
-  const out = { amounts: [], recipes: [] };
+  const out = { amounts: [], durations: [], recipes: [] };
 
-  for (const n of [0, 0.1, 0.124, 0.125, 0.25, 0.3, 0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2.75, 3, 7.5, 70, 333.3, 1000]) {
-    out.amounts.push({ n, text: site.formatAmount(n) });
+  for (const unit of [null, 'גרם', 'ג׳', 'מ״ל', 'מ"ל', 'כפית', 'כפות', 'כפית שטוחה', 'ליטר', 'קילו', 'יח׳', 'שיניים']) {
+    for (const n of [0, 0.1, 0.124, 0.125, 0.25, 0.3, 0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2.75, 3, 7.5, 9.7, 70, 166.5, 333.3, 1000]) {
+      out.amounts.push({ n, unit, text: site.formatAmount(n, unit) });
+    }
   }
+  for (const m of [0, 5, 45, 59, 60, 75, 90, 363, 381, 1440]) out.durations.push({ m, text: site.formatDuration(m) });
 
   for (const row of list) {
     const r = await (await fetch(`${API}/api/recipes/${row.id}`)).json();
@@ -66,11 +70,7 @@ const site = new Function(`
         text: s.text,
         cleaned: site.cleanStepText(s.text),
         mentions: r.ingredients.map(ing => site.mentions(ing, s.text || '')),
-        cases: [
-          { servings: base, html: site.highlight(r, base, s.text) },
-          { servings: base * 3, html: site.highlight(r, base * 3, site.cleanStepText(s.text)) },
-          { servings: Math.max(1, Math.floor(base / 2)), html: site.highlight(r, Math.max(1, Math.floor(base / 2)), site.cleanStepText(s.text)) },
-        ],
+        cases: [1, 3, 0.5, 1.5 / base].map(rt => ({ ratio: rt, html: site.highlight(r, rt, site.cleanStepText(s.text)) })),
       });
     }
     out.recipes.push(fixture);
