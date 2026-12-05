@@ -168,8 +168,11 @@ final class WalkthroughUITests: XCTestCase {
         // Drag one to the top of the screen.
         let b0 = bubbles.element(boundBy: 0)
         let before = b0.frame
-        b0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)))
+        b0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.3)))
         sleep(1)
+        // It follows the finger: dragged to the left side, it ends up on the left.
+        let moved = (0..<bubbles.count).map { bubbles.element(boundBy: $0).frame.midX }.min() ?? 0
+        XCTAssertLessThan(moved, app.frame.width * 0.5, "bubble should move with the finger")
         XCTAssertGreaterThan(abs(bubbles.element(boundBy: 0).frame.midY - before.midY) + abs(bubbles.element(boundBy: 1).frame.midY - before.midY), 100, "a bubble should move")
         shot("51-bubble-dragged")
 

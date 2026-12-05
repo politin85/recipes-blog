@@ -85,7 +85,7 @@ final class AppModel {
         if args.contains("-resetProgress") {
             let defaults = UserDefaults.standard
             for key in defaults.dictionaryRepresentation().keys
-            where key.hasPrefix("recipeProgress.") || key.hasPrefix("recipeTimers.") || key == "recipesCooked" || key == "timerBubblePositions" {
+            where key.hasPrefix("recipeProgress.") || key.hasPrefix("recipeTimers.") || key == "recipesCooked" || key == "timerBubblePositions.v2" {
                 defaults.removeObject(forKey: key)
             }
         }

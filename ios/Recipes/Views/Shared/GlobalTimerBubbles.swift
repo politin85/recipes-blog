@@ -23,6 +23,8 @@ struct GlobalTimerBubbles: View {
             }
         }
         .ignoresSafeArea(.keyboard)
+        // Screen coordinates, not mirrored for Hebrew: the bubble follows the finger.
+        .environment(\.layoutDirection, .leftToRight)
         .animation(.spring(duration: 0.3), value: hub.bubbles.map(\.id))
     }
 
@@ -31,7 +33,7 @@ struct GlobalTimerBubbles: View {
         let s = Self.size + 12
         let perColumn = max(1, Int((size.height - 240) / s))
         let col = index / perColumn, row = index % perColumn
-        return CGPoint(x: 14 + Self.size / 2 + CGFloat(col) * s,
+        return CGPoint(x: size.width - 14 - Self.size / 2 - CGFloat(col) * s,
                        y: size.height - 110 - Self.size / 2 - CGFloat(row) * s)
     }
 }
@@ -82,6 +84,7 @@ private struct DraggableBubble: View {
             .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
             .overlay(alignment: .top) {
                 Text(bubble.name)
+                    .environment(\.layoutDirection, .rightToLeft)
                     .font(.rubik(10.5, .semibold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)

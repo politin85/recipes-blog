@@ -34,7 +34,7 @@ final class TimerHub {
     private var restored = false
 
     private init() {
-        if let raw = UserDefaults.standard.dictionary(forKey: "timerBubblePositions") as? [String: [Double]] {
+        if let raw = UserDefaults.standard.dictionary(forKey: "timerBubblePositions.v2") as? [String: [Double]] {
             positions = raw.compactMapValues { $0.count == 2 ? CGPoint(x: $0[0], y: $0[1]) : nil }
         }
     }
@@ -91,6 +91,6 @@ final class TimerHub {
 
     func setPosition(_ p: CGPoint?, for id: String) {
         positions[id] = p
-        UserDefaults.standard.set(positions.mapValues { [$0.x, $0.y] }, forKey: "timerBubblePositions")
+        UserDefaults.standard.set(positions.mapValues { [$0.x, $0.y] }, forKey: "timerBubblePositions.v2")
     }
 }
