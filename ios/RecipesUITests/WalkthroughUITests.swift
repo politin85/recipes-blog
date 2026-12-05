@@ -137,6 +137,10 @@ final class WalkthroughUITests: XCTestCase {
 
     func testTimerBubblesFollowAcrossScreens() {
         app.launchArguments = ["-route", "recipe/99", "-resetProgress"]
+        // Run with TEST_RUNNER_TEST_LANG=en (or he) to check both device languages.
+        if let lang = ProcessInfo.processInfo.environment["TEST_LANG"] {
+            app.launchArguments += ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "en" ? "en_US" : "he_IL"]
+        }
         app.launch()
         XCTAssertTrue(app.buttons["2×"].waitForExistence(timeout: 20), "recipe should load")
         app.tap()
