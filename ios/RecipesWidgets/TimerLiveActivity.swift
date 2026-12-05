@@ -24,11 +24,14 @@ private struct TimerDisplay {
     var mode: Mode
     /// The system alarm behind the timer, when its buttons can control it.
     var alarmID: UUID?
+    /// Opens the app on the recipe step.
+    var url: URL?
 
     init(_ context: ActivityViewContext<AlarmAttributes<RecipeTimerMetadata>>) {
         title = context.attributes.metadata?.recipeTitle ?? "טיימר"
         label = context.attributes.metadata?.label ?? ""
         alarmID = context.state.alarmID
+        url = TimerLink.url(recipeID: context.attributes.metadata?.recipeID, stepID: context.attributes.metadata?.stepID)
         switch context.state.mode {
         case .countdown(let c): mode = .running(end: c.fireDate, total: c.totalCountdownDuration)
         case .paused(let p): mode = .paused(remaining: p.totalCountdownDuration - p.previouslyElapsedDuration, total: p.totalCountdownDuration)
@@ -40,6 +43,7 @@ private struct TimerDisplay {
         title = context.attributes.recipeTitle
         label = context.attributes.label
         alarmID = nil
+        url = TimerLink.url(recipeID: context.attributes.recipeID, stepID: context.attributes.stepID)
         if let end = context.state.endDate {
             mode = (context.isStale || end <= .now) ? .finished : .running(end: end, total: context.state.total)
         } else if context.state.remaining > 0 {
@@ -55,6 +59,7 @@ struct SystemTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: AlarmAttributes<RecipeTimerMetadata>.self) { context in
             LockScreenTimerView(display: TimerDisplay(context))
+                .widgetURL(TimerDisplay(context).url)
                 .activityBackgroundTint(Color.black.opacity(0.75))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -68,6 +73,7 @@ struct StepTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: StepTimerAttributes.self) { context in
             LockScreenTimerView(display: TimerDisplay(context))
+                .widgetURL(TimerDisplay(context).url)
                 .activityBackgroundTint(Color.black.opacity(0.75))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -109,6 +115,7 @@ private func timerIsland(_ display: TimerDisplay) -> DynamicIsland {
             .foregroundStyle(TimerColors.terracotta)
     }
     .keylineTint(TimerColors.terracotta)
+    .widgetURL(display.url)
 }
 
 private struct LockScreenTimerView: View {

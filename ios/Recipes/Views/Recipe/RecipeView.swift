@@ -26,11 +26,27 @@ struct RecipeView: View {
             }
         }
         .background(Theme.cream.ignoresSafeArea())
-        .task { await model.load() }
+        .task {
+            await model.load()
+            consumeFocusRequest()
+        }
+        .onChange(of: app.focusRequest) { _, _ in consumeFocusRequest() }
+        .onAppear {
+            TimerHub.shared.pageAppeared(recipeID: model.recipeID) { [weak model] id in model?.timerFinished(id) }
+        }
         .onDisappear {
+            TimerHub.shared.pageDisappeared(recipeID: model.recipeID)
             // Leaving the page (not just covering it with another recipe) stops narration.
             if !app.path.contains(.recipe(model.recipeID)) { model.stopAllSpeech() }
         }
+    }
+
+    /// A timer bubble / Lock Screen tap asked for a step of this recipe.
+    private func consumeFocusRequest() {
+        guard model.phase == .loaded, let request = app.focusRequest, request.recipeID == model.recipeID,
+              app.path.last == .recipe(model.recipeID) else { return }
+        app.focusRequest = nil
+        if let step = request.stepID { model.focusStep(step) }
     }
 
     private func loaded(_ recipe: Recipe) -> some View {
@@ -90,11 +106,6 @@ struct RecipeView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !recipe.steps.isEmpty { StickyCookBar(model: model) }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                TimerBubbles(model: model)
-                    .padding(.trailing, 14)
-                    .padding(.bottom, 90)
             }
             .overlay(alignment: .bottom) {
                 ToastView(model: model).padding(.bottom, 92)

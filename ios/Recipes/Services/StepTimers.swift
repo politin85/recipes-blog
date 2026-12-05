@@ -28,6 +28,9 @@ final class StepTimers {
         var alarmSeen = false
         /// When the timer reached zero (finished timers are forgotten after a few hours).
         var doneAt: Date?
+        /// What the timer is for ("לישה · הכנה") and its step — shown in the floating bubbles.
+        var name: String?
+        var stepID: Int?
 
         var running: Bool { startedAt != nil }
 
@@ -45,8 +48,8 @@ final class StepTimers {
     var onFinished: ((String) -> Void)?
     /// Timers that ended while the recipe was closed (filled by `restore`).
     private(set) var missedWhileAway: [String] = []
-    private let recipeID: Int
-    private let recipeTitle: String
+    let recipeID: Int
+    let recipeTitle: String
     private var observer: Task<Void, Never>?
     /// Live Activities of timers running without a system alarm.
     private var activities: [String: Activity<StepTimerAttributes>] = [:]
@@ -54,6 +57,7 @@ final class StepTimers {
     init(recipeID: Int, recipeTitle: String) {
         self.recipeID = recipeID
         self.recipeTitle = recipeTitle
+        UserDefaults.standard.set(recipeTitle, forKey: "recipeTimersTitle.\(recipeID)")
         // Follow pause / resume / cancel done from the Lock Screen or the Dynamic Island.
         observer = Task { [weak self] in
             for await alarms in AlarmManager.shared.alarmUpdates {
@@ -74,13 +78,13 @@ final class StepTimers {
     }
 
     /// Reloads saved timers: running ones keep counting, ones that ended while away become done.
-    func restore(validIDs: Set<String>) {
+    func restore(validIDs: Set<String>? = nil) {
         guard let data = UserDefaults.standard.data(forKey: storageKey),
               let saved = try? JSONDecoder().decode([String: Entry].self, from: data) else { return }
         let now = Date()
         restoring = true
         var restored: [String: Entry] = [:]
-        for (id, var e) in saved where validIDs.contains(id) {
+        for (id, var e) in saved where validIDs?.contains(id) ?? true {
             if e.done {
                 if let doneAt = e.doneAt, now.timeIntervalSince(doneAt) < 3 * 3600 { restored[id] = e }
             } else if let startedAt = e.startedAt {
@@ -102,6 +106,12 @@ final class StepTimers {
         for (id, e) in restored where e.running { watchCountdown(id, sound: nil) }
     }
 
+    /// Hands over the timers that ended while the app was closed (once).
+    func takeMissed() -> [String] {
+        defer { missedWhileAway = [] }
+        return missedWhileAway
+    }
+
     /// Clears every timer of this recipe (used when a finished recipe is reset).
     func resetAll() {
         for (id, e) in entries { reset(id, total: e.total) }
@@ -115,7 +125,7 @@ final class StepTimers {
 
     func dismiss(_ id: String) {
         guard let e = entries[id], e.done else { return }
-        entries[id] = Entry(total: e.total, generation: e.generation + 1)
+        entries[id] = Entry(total: e.total, generation: e.generation + 1, name: e.name, stepID: e.stepID)
     }
 
     isolated deinit {
@@ -145,8 +155,14 @@ final class StepTimers {
         entries[id] ?? Entry(total: total)
     }
 
-    func toggle(_ id: String, total: Int, label: String, sound: String) {
-        if entry(id, total: total).running {
+    func toggle(_ id: String, total: Int, label: String, sound: String, stepID: Int? = nil) {
+        var e = entry(id, total: total)
+        if e.name != label || e.stepID != stepID {
+            e.name = label
+            e.stepID = stepID
+            entries[id] = e
+        }
+        if e.running {
             pause(id)
         } else {
             start(id, total: total, label: label, sound: sound)
@@ -228,7 +244,7 @@ final class StepTimers {
             if (try? AlarmManager.shared.cancel(id: alarmID)) == nil { try? AlarmManager.shared.stop(id: alarmID) }
         }
         let generation = (entries[id]?.generation ?? 0) + 1
-        entries[id] = Entry(total: total, generation: generation)
+        entries[id] = Entry(total: total, generation: generation, name: entries[id]?.name, stepID: entries[id]?.stepID)
         cancelNotification(id)
         endActivity(id)
     }
@@ -255,7 +271,7 @@ final class StepTimers {
         )
         let attributes = AlarmAttributes(
             presentation: presentation,
-            metadata: RecipeTimerMetadata(recipeTitle: recipeTitle, label: label),
+            metadata: RecipeTimerMetadata(recipeTitle: recipeTitle, label: label, recipeID: recipeID, stepID: entries[id]?.stepID),
             tintColor: TimerColors.terracotta
         )
         let configuration = AlarmManager.AlarmConfiguration.timer(
@@ -298,7 +314,7 @@ final class StepTimers {
                 onFinished?(id)
             case nil where e.alarmSeen && e.started && e.remaining(at: Date()) > 1.5:
                 // Cancelled from the Live Activity: back to the initial state.
-                entries[id] = Entry(total: e.total, generation: e.generation + 1)
+                entries[id] = Entry(total: e.total, generation: e.generation + 1, name: e.name, stepID: e.stepID)
             default:
                 break
             }
@@ -332,7 +348,7 @@ final class StepTimers {
         } else if createIfNeeded {
             do {
                 activities[id] = try Activity.request(
-                    attributes: StepTimerAttributes(recipeTitle: recipeTitle, label: label),
+                    attributes: StepTimerAttributes(recipeTitle: recipeTitle, label: label, recipeID: recipeID, stepID: entries[id]?.stepID),
                     content: content
                 )
             } catch {
@@ -362,6 +378,9 @@ final class StepTimers {
         let content = UNMutableNotificationContent()
         content.title = "⏰ " + (label.isEmpty ? "הטיימר הסתיים" : label)
         content.body = recipeTitle
+        var info: [String: Any] = ["recipeID": recipeID]
+        if let stepID = entries[id]?.stepID { info["stepID"] = stepID }
+        content.userInfo = info
         content.sound = UNNotificationSound(named: UNNotificationSoundName("\(sound).wav"))
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         UNUserNotificationCenter.current().add(
@@ -387,5 +406,16 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list]
+    }
+
+    /// Tapping a timer notification opens its recipe on the step.
+    @MainActor var onOpen: ((Int, Int?) -> Void)?
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse) async {
+        let info = response.notification.request.content.userInfo
+        guard let recipeID = info["recipeID"] as? Int else { return }
+        let stepID = info["stepID"] as? Int
+        await MainActor.run { onOpen?(recipeID, stepID) }
     }
 }

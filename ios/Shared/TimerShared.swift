@@ -10,6 +10,26 @@ struct RecipeTimerMetadata: AlarmMetadata {
     var recipeTitle: String
     /// "🥄 הכנה", "🔥 בישול/אפייה" or empty for a plain step timer.
     var label: String
+    /// Where tapping the Lock Screen / Dynamic Island should open (optional for older timers).
+    var recipeID: Int? = nil
+    var stepID: Int? = nil
+}
+
+/// `recipes://recipe/<id>?step=<stepID>` — opens the recipe on that step.
+enum TimerLink {
+    static func url(recipeID: Int?, stepID: Int?) -> URL? {
+        guard let recipeID else { return nil }
+        var s = "recipes://recipe/\(recipeID)"
+        if let stepID { s += "?step=\(stepID)" }
+        return URL(string: s)
+    }
+
+    static func parse(_ url: URL) -> (recipeID: Int, stepID: Int?)? {
+        guard url.scheme == "recipes", url.host == "recipe", let id = Int(url.lastPathComponent) else { return nil }
+        let step = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "step" }?.value.flatMap(Int.init)
+        return (id, step)
+    }
 }
 
 enum TimerColors {
@@ -91,4 +111,6 @@ struct StepTimerAttributes: ActivityAttributes {
 
     var recipeTitle: String
     var label: String
+    var recipeID: Int? = nil
+    var stepID: Int? = nil
 }

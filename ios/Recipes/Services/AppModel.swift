@@ -44,6 +44,14 @@ final class AppModel {
         didSet { UserDefaults.standard.set(cookAutoRead, forKey: "cookAutoRead") }
     }
 
+    /// Ask a recipe page to show a step (from a timer bubble, the Lock Screen or a notification).
+    struct FocusRequest: Equatable {
+        let recipeID: Int
+        let stepID: Int?
+        let nonce = UUID()
+    }
+    var focusRequest: FocusRequest?
+
     var siteName = "מתכונים מחושבים"
     var heroImageURL: String?
 
@@ -77,7 +85,7 @@ final class AppModel {
         if args.contains("-resetProgress") {
             let defaults = UserDefaults.standard
             for key in defaults.dictionaryRepresentation().keys
-            where key.hasPrefix("recipeProgress.") || key.hasPrefix("recipeTimers.") || key == "recipesCooked" {
+            where key.hasPrefix("recipeProgress.") || key.hasPrefix("recipeTimers.") || key == "recipesCooked" || key == "timerBubblePositions" {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -119,5 +127,17 @@ final class AppModel {
 
     func openRecipe(_ id: Int) {
         path.append(.recipe(id))
+    }
+
+    /// Opens (or returns to) a recipe and scrolls to the timer's step.
+    func goToTimerStep(recipeID: Int, stepID: Int?) {
+        drawerOpen = false
+        if path.last != .recipe(recipeID) { path.append(.recipe(recipeID)) }
+        focusRequest = FocusRequest(recipeID: recipeID, stepID: stepID)
+    }
+
+    func handle(url: URL) {
+        guard let link = TimerLink.parse(url) else { return }
+        goToTimerStep(recipeID: link.recipeID, stepID: link.stepID)
     }
 }

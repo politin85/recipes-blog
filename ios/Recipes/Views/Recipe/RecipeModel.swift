@@ -80,12 +80,10 @@ final class RecipeModel {
             let loaded = try await API.shared.recipe(id: recipeID)
             recipe = loaded
             baseServings = max(1, loaded.servings ?? 1)
-            let t = StepTimers(recipeID: loaded.id, recipeTitle: loaded.title)
-            t.onFinished = { [weak self] id in self?.timerFinished(id) }
-            t.restore(validIDs: Set(loaded.steps.flatMap { timerList(for: $0).map(\.id) }))
+            let t = TimerHub.shared.timers(recipeID: loaded.id, title: loaded.title)
             timers = t
             phase = .loaded
-            if let missed = t.missedWhileAway.first, let timer = timer(withID: missed) {
+            if let missed = t.takeMissed().first, let timer = timer(withID: missed) {
                 toast = Toast(text: "⏰ \(timer.name) הסתיים בזמן שלא היית כאן", actionLabel: "לשלב", action: .goToStep(timer.stepID))
             } else {
                 resumeIfInProgress()
@@ -230,7 +228,7 @@ final class RecipeModel {
 
     /// A timer ended in the app: if the step still has a timer waiting → back to the step,
     /// otherwise offer the next step.
-    private func timerFinished(_ id: String) {
+    func timerFinished(_ id: String) {
         guard let timer = timer(withID: id), let i = steps.firstIndex(where: { $0.id == timer.stepID }) else { return }
         let pendingHere = timerList(for: steps[i]).contains { $0.id != id && !(timers?.entry($0.id, total: $0.total).done ?? false) }
         if pendingHere || i + 1 >= steps.count {

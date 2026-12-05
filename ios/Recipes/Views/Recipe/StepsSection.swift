@@ -229,7 +229,7 @@ struct TimerBlock: View {
                         .environment(\.layoutDirection, .leftToRight)
 
                     Button(buttonTitle(entry)) {
-                        timers.toggle(id, total: total, label: timer.name, sound: app.timerSound)
+                        timers.toggle(id, total: total, label: timer.name, sound: app.timerSound, stepID: timer.stepID)
                     }
                     .buttonStyle(PillButtonStyle(
                         fill: entry.running ? Theme.terracotta : .clear,

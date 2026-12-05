@@ -44,9 +44,16 @@ struct RootView: View {
                         .toolbar(.hidden, for: .navigationBar)
                     }
             }
+            GlobalTimerBubbles()
+            VStack { GlobalTimerAlert().padding(.top, 8); Spacer() }
             DrawerView()
         }
-        .task { await app.loadSettings() }
+        .onOpenURL { app.handle(url: $0) }
+        .task {
+            NotificationDelegate.shared.onOpen = { [app] rid, sid in app.goToTimerStep(recipeID: rid, stepID: sid) }
+            TimerHub.shared.restoreAll()
+            await app.loadSettings()
+        }
     }
 }
 

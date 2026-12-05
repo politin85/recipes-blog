@@ -135,6 +135,57 @@ final class WalkthroughUITests: XCTestCase {
         shot("27-recipe-bottom")
     }
 
+    func testTimerBubblesFollowAcrossScreens() {
+        app.launchArguments = ["-route", "recipe/99", "-resetProgress"]
+        app.launch()
+        XCTAssertTrue(app.buttons["2×"].waitForExistence(timeout: 20), "recipe should load")
+        app.tap()
+
+        // Start two timers.
+        let start = app.buttons.matching(identifier: "▶ הפעל טיימר")
+        let first = start.firstMatch
+        scrollTo(first)
+        if first.frame.maxY > app.frame.height - 180 { app.swipeUp(velocity: .slow) }
+        first.tap()
+        XCTAssertTrue(app.buttons["⏸ עצור"].waitForExistence(timeout: 5))
+        let second = app.buttons["▶ הפעל טיימר"].firstMatch
+        scrollTo(second)
+        // Keep it clear of the sticky cook bar at the bottom.
+        if second.frame.maxY > app.frame.height - 180 { app.swipeUp(velocity: .slow) }
+        second.tap()
+        sleep(1)
+        shot("49-two-timers")
+
+        // Back to the list: both timers float as separate bubbles.
+        app.buttons["חזרה"].firstMatch.tap()
+        sleep(2)
+        shot("50a-after-back")
+        let bubbles = app.descendants(matching: .any).matching(identifier: "timerBubble")
+        XCTAssertTrue(bubbles.firstMatch.waitForExistence(timeout: 5), "bubbles should show on the home screen")
+        XCTAssertEqual(bubbles.count, 2, "one bubble per timer")
+        shot("50-bubbles-home")
+
+        // Drag one to the top of the screen.
+        let b0 = bubbles.element(boundBy: 0)
+        let before = b0.frame
+        b0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)))
+        sleep(1)
+        XCTAssertGreaterThan(abs(bubbles.element(boundBy: 0).frame.midY - before.midY) + abs(bubbles.element(boundBy: 1).frame.midY - before.midY), 100, "a bubble should move")
+        shot("51-bubble-dragged")
+
+        // Tap a bubble: back on the recipe at its step.
+        bubbles.element(boundBy: 1).tap()
+        XCTAssertTrue(app.buttons["⏸ עצור"].firstMatch.waitForExistence(timeout: 10), "should open the recipe at the timer's step")
+        shot("52-bubble-opened-step")
+
+        // The Lock Screen / Dynamic Island link opens the recipe too.
+        app.buttons["חזרה"].firstMatch.tap()
+        XCTAssertTrue(text("כל המתכונים").waitForExistence(timeout: 10))
+        app.open(URL(string: "recipes://recipe/99")!)
+        XCTAssertTrue(app.buttons["2×"].waitForExistence(timeout: 15), "deep link should open the recipe")
+        shot("53-deeplink")
+    }
+
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
     /// Answers a system permission prompt (alarms / notifications) if one is showing.

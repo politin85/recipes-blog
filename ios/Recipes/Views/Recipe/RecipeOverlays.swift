@@ -36,55 +36,6 @@ struct StickyCookBar: View {
     }
 }
 
-/// Floating round timers that stay visible while scrolling; tap to jump to the step.
-struct TimerBubbles: View {
-    let model: RecipeModel
-
-    var body: some View {
-        if let timers = model.timers, !timers.activeIDs.isEmpty {
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                VStack(spacing: 10) {
-                    ForEach(timers.activeIDs, id: \.self) { id in
-                        if let t = model.timer(withID: id) {
-                            bubble(timers.entry(id, total: t.total), timer: t, now: context.date, timers: timers)
-                        }
-                    }
-                }
-            }
-            .transition(.scale.combined(with: .opacity))
-        }
-    }
-
-    private func bubble(_ e: StepTimers.Entry, timer: RecipeModel.StepTimer, now: Date, timers: StepTimers) -> some View {
-        let remaining = e.remaining(at: now)
-        let frac = timer.total > 0 ? remaining / Double(timer.total) : 0
-        return Button {
-            if e.done { timers.dismiss(timer.id); model.perform(.finishStep(timer.stepID)) }
-            else { model.focusStep(timer.stepID) }
-        } label: {
-            ZStack {
-                Circle().fill(e.done ? AnyShapeStyle(Theme.olive) : AnyShapeStyle(.regularMaterial))
-                if !e.done {
-                    Circle().stroke(Theme.sand, lineWidth: 4).padding(4)
-                    Circle().trim(from: 0, to: frac)
-                        .stroke(e.running ? Theme.terracotta : Theme.inkMuted, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .padding(4)
-                }
-                Text(e.done ? "✓" : StepTimers.format(Int(remaining.rounded(.up))))
-                    .font(.rubik(e.done ? 20 : 11.5, .semibold).monospacedDigit())
-                    .foregroundStyle(e.done ? .white : Theme.ink)
-                    .minimumScaleFactor(0.7)
-                    .padding(8)
-            }
-            .frame(width: 64, height: 64)
-            .shadowMd()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("טיימר \(timer.name)")
-    }
-}
-
 struct ToastView: View {
     let model: RecipeModel
 
