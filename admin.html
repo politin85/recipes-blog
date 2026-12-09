@@ -1443,7 +1443,7 @@ function stepRowHtml(idx, s={}) {
   const id = stepCount++;
   const timerMin = s.timer_seconds ? Math.round(s.timer_seconds / 60) : '';
   return `
-    <div class="step-row" id="step-${id}" draggable="true">
+    <div class="step-row" id="step-${id}" draggable="true" data-chain="${esc(s.timer_chain ? JSON.stringify(s.timer_chain) : '')}">
       <div class="step-row-head">
         <span class="drag-handle" title="גרור לשינוי סדר">☰</span>
         <div class="step-num-badge">${idx+1}</div>
@@ -1630,6 +1630,7 @@ function collectForm() {
       show_prep_timer:    row.querySelector('.step-show-prep-timer')?.checked ?? true,
       show_cook_timer:    row.querySelector('.step-show-cook-timer')?.checked ?? true,
       image_url:     row.querySelector('.step-img-url')?.value.trim() || null,
+      timer_chain:   (() => { try { return row.dataset.chain ? JSON.parse(row.dataset.chain) : null; } catch { return null; } })(),
     };
   }).filter(s => s.text);
 

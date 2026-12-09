@@ -97,6 +97,7 @@ async function initDB() {
     ALTER TABLE steps        ADD COLUMN IF NOT EXISTS show_cook_timer   BOOLEAN DEFAULT true;
     ALTER TABLE ingredients  ADD COLUMN IF NOT EXISTS is_pantry_staple  BOOLEAN DEFAULT FALSE;
     ALTER TABLE recipe_ingredients ADD COLUMN IF NOT EXISTS section TEXT;
+    ALTER TABLE steps        ADD COLUMN IF NOT EXISTS timer_chain       JSONB;
   `);
 
   // Allow the same ingredient to appear more than once per recipe (e.g. water for
@@ -1364,11 +1365,12 @@ async function insertIngredientsAndSteps(client, recipeId, ingredients, steps) {
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
       await client.query(
-        `INSERT INTO steps (recipe_id, step_order, title, text, image_url, timer_seconds, prep_minutes, cook_minutes, show_timer, show_prep_timer, show_cook_timer)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        `INSERT INTO steps (recipe_id, step_order, title, text, image_url, timer_seconds, prep_minutes, cook_minutes, show_timer, show_prep_timer, show_cook_timer, timer_chain)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
         [recipeId, i + 1, s.title ?? null, s.text, s.image_url ?? null, s.timer_seconds ?? null,
          s.prep_minutes ?? 0, s.cook_minutes ?? 0, s.show_timer !== false,
-         s.show_prep_timer !== false, s.show_cook_timer !== false]
+         s.show_prep_timer !== false, s.show_cook_timer !== false,
+         Array.isArray(s.timer_chain) && s.timer_chain.length ? JSON.stringify(s.timer_chain) : null]
       );
     }
   }
