@@ -96,6 +96,7 @@ async function initDB() {
     ALTER TABLE steps        ADD COLUMN IF NOT EXISTS show_prep_timer   BOOLEAN DEFAULT true;
     ALTER TABLE steps        ADD COLUMN IF NOT EXISTS show_cook_timer   BOOLEAN DEFAULT true;
     ALTER TABLE ingredients  ADD COLUMN IF NOT EXISTS is_pantry_staple  BOOLEAN DEFAULT FALSE;
+    ALTER TABLE recipe_ingredients ADD COLUMN IF NOT EXISTS section TEXT;
   `);
 
   // Allow the same ingredient to appear more than once per recipe (e.g. water for
@@ -500,7 +501,7 @@ app.get('/api/recipes/:id', async (req, res) => {
       await Promise.all([
         pool.query(
           `SELECT i.id, i.name, COALESCE(ia.display_name, i.name) AS display_name,
-                  i.is_pantry_staple, ri.amount, ri.unit,
+                  i.is_pantry_staple, ri.amount, ri.unit, ri.section,
                   COALESCE(ia.note, ri.note) AS note
            FROM recipe_ingredients ri
            JOIN ingredients i ON i.id = ri.ingredient_id
@@ -1352,9 +1353,9 @@ async function insertIngredientsAndSteps(client, recipeId, ingredients, steps) {
         [ingName]
       );
       await client.query(
-        `INSERT INTO recipe_ingredients (recipe_id, ingredient_id, amount, unit, note)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [recipeId, row.id, ing.amount ?? null, ing.unit ?? null, ing.note ?? null]
+        `INSERT INTO recipe_ingredients (recipe_id, ingredient_id, amount, unit, note, section)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [recipeId, row.id, ing.amount ?? null, ing.unit ?? null, ing.note ?? null, (ing.section || '').trim() || null]
       );
     }
   }

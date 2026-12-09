@@ -1428,6 +1428,7 @@ function ingRowHtml(idx, i={}) {
         <input type="number" class="ing-amount" placeholder="כמות" value="${i.amount||''}" min="0" step="0.01" />
         <input type="text"   class="ing-unit"   placeholder="יחידה" value="${esc(i.unit||'')}" />
         <input type="text"   class="ing-note-col" placeholder="הערה" value="${esc(i.note||'')}" />
+        <input type="text"   class="ing-section-col" placeholder="כותרת קבוצה (למשל: זיגוג וניל) – לא חובה" value="${esc(i.section||'')}" style="grid-column:1/-1" />
       </div>
     </div>`;
 }
@@ -1613,6 +1614,7 @@ function collectForm() {
       amount: parseFloat(row.querySelector('.ing-amount').value) || null,
       unit:   row.querySelector('.ing-unit').value.trim() || null,
       note:   row.querySelector('.ing-note-col').value.trim() || null,
+      section: row.querySelector('.ing-section-col')?.value.trim() || null,
     };
   }).filter(i => i.name);
 
