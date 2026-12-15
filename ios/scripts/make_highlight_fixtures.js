@@ -30,7 +30,8 @@ const site = new Function(`
       .sort((a, b) => b.length - a.length)
       .map(v => v.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&').replace(/\\s+/g, '\\\\s+'));
     if (!variants.length) return false;
-    const re = new RegExp(\`(^|\${_ING_BOUNDARY})(?:\${_ING_PREFIX_ALT})?(?:\${variants.join('|')})\${_ING_SUFFIX}(?=$|\${_ING_BOUNDARY})\`);
+    const sfx = /\\s/.test((ing.display_name || ing.name || '').trim()) ? '' : _ING_SUFFIX;
+    const re = new RegExp(\`(^|\${_ING_BOUNDARY})(?:\${_ING_PREFIX_ALT})?(?:\${variants.join('|')})\${sfx}(?=$|\${_ING_BOUNDARY})\`);
     return re.test(text);
   }
   return {

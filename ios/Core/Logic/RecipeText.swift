@@ -156,8 +156,10 @@ enum StepText {
                 [displayName, ing.name.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }
             }
             let variants = uniqueLongestFirst(names).map(variantPattern)
+            // Multi-word names match only as written ("אספרסו נמס" must not match "נמסים").
+            let sfx = displayName.contains(where: \.isWhitespace) ? "" : suffix
             guard let re = try? NSRegularExpression(
-                pattern: "(^|\(boundary))((?:\(prefixAlt))?)(\(variants.joined(separator: "|")))(\(suffix))(?=\\z|\(boundary))"
+                pattern: "(^|\(boundary))((?:\(prefixAlt))?)(\(variants.joined(separator: "|")))(\(sfx))(?=\\z|\(boundary))"
             ) else { continue }
 
             let ns = result as NSString
@@ -178,6 +180,8 @@ enum StepText {
                     amtStr = " (" + amt
                     if let unit = ing.unit, !unit.isEmpty { amtStr += "\u{00A0}" + unit }
                     amtStr += ")"
+                } else if let unit = ing.unit, !unit.isEmpty {
+                    amtStr = " (" + unit + ")"   // unit without amount, e.g. "(קורט)"
                 }
                 out += "\(p1)\(p2)<strong>\(displayName)\(p4)</strong><span class=\"step-amt\">\(amtStr)</span>"
                 last = m.range.location + m.range.length
@@ -196,9 +200,10 @@ enum StepText {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         let variants = uniqueLongestFirst(names).map(variantPattern)
+        let sfx = ingredient.label.trimmed.contains(where: \.isWhitespace) ? "" : suffix
         guard !variants.isEmpty,
               let re = try? NSRegularExpression(
-                pattern: "(^|\(boundary))(?:\(prefixAlt))?(?:\(variants.joined(separator: "|")))\(suffix)(?=\\z|\(boundary))"
+                pattern: "(^|\(boundary))(?:\(prefixAlt))?(?:\(variants.joined(separator: "|")))\(sfx)(?=\\z|\(boundary))"
               ) else { return false }
         return re.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
     }

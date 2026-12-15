@@ -32,6 +32,8 @@ final class RecipeModel {
         /// Used in alerts and the floating bubble ("לישה · הכנה").
         let name: String
         let stepID: Int
+        /// The chained timer that starts when this one ends.
+        var next: StepTimers.Chained? = nil
     }
 
     let recipeID: Int
@@ -211,6 +213,20 @@ final class RecipeModel {
     func timerList(for step: RecipeStep) -> [StepTimer] {
         var list: [StepTimer] = []
         let title = step.displayTitle
+        if !step.timerChain.isEmpty {
+            let chain = step.timerChain
+            func name(_ c: RecipeStep.ChainedTimer) -> String {
+                let label = c.label ?? ""
+                return label.isEmpty ? title : "\(title) · \(label)"
+            }
+            return chain.enumerated().map { k, c in
+                let next = k + 1 < chain.count
+                    ? StepTimers.Chained(id: "\(step.id)-c\(k + 1)", total: chain[k + 1].seconds, name: name(chain[k + 1]))
+                    : nil
+                return StepTimer(id: "\(step.id)-c\(k)", total: c.seconds, label: c.label ?? "",
+                                 name: name(c), stepID: step.id, next: next)
+            }
+        }
         if step.hasPrepTimer { list.append(.init(id: "\(step.id)-prep", total: step.prepMinutes * 60, label: "🥄 הכנה", name: "\(title) · הכנה", stepID: step.id)) }
         if step.hasCookTimer { list.append(.init(id: "\(step.id)-cook", total: step.cookMinutes * 60, label: "🔥 בישול/אפייה", name: "\(title) · בישול/אפייה", stepID: step.id)) }
         if step.hasPlainTimer { list.append(.init(id: "\(step.id)", total: step.timerSeconds, label: "", name: title, stepID: step.id)) }

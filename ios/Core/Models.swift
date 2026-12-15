@@ -58,12 +58,14 @@ struct RecipeIngredient: Decodable, Hashable {
     let amount: String?
     let unit: String?
     let note: String?
+    /// Group heading shown above this row and the ones after it ("בצק", "זיגוג וניל").
+    let section: String?
 
-    enum CodingKeys: String, CodingKey { case id, name, displayName = "display_name", amount, unit, note }
+    enum CodingKeys: String, CodingKey { case id, name, displayName = "display_name", amount, unit, note, section }
 
-    init(id: Int, name: String, displayName: String? = nil, amount: String? = nil, unit: String? = nil, note: String? = nil) {
+    init(id: Int, name: String, displayName: String? = nil, amount: String? = nil, unit: String? = nil, note: String? = nil, section: String? = nil) {
         self.id = id; self.name = name; self.displayName = displayName
-        self.amount = amount; self.unit = unit; self.note = note
+        self.amount = amount; self.unit = unit; self.note = note; self.section = section
     }
 
     init(from decoder: Decoder) throws {
@@ -74,6 +76,7 @@ struct RecipeIngredient: Decodable, Hashable {
         amount = c.flexString(.amount)
         unit = c.optString(.unit)
         note = c.optString(.note)
+        section = c.optString(.section)
     }
 
     /// `ing.display_name || ing.name`
@@ -95,12 +98,20 @@ struct RecipeStep: Decodable, Hashable, Identifiable {
     let showTimer: Bool
     let showPrepTimer: Bool
     let showCookTimer: Bool
+    /// Chained timers: each starts by itself when the previous one ends (e.g. side 1 → side 2).
+    let timerChain: [ChainedTimer]
+
+    struct ChainedTimer: Codable, Hashable {
+        let seconds: Int
+        let label: String?
+    }
 
     enum CodingKeys: String, CodingKey {
         case id, title, text
         case stepOrder = "step_order", imageUrl = "image_url", timerSeconds = "timer_seconds"
         case prepMinutes = "prep_minutes", cookMinutes = "cook_minutes"
         case showTimer = "show_timer", showPrepTimer = "show_prep_timer", showCookTimer = "show_cook_timer"
+        case timerChain = "timer_chain"
     }
 
     init(from decoder: Decoder) throws {
@@ -117,6 +128,7 @@ struct RecipeStep: Decodable, Hashable, Identifiable {
         showTimer = ((try? c.decodeIfPresent(Bool.self, forKey: .showTimer)) ?? nil) ?? true
         showPrepTimer = ((try? c.decodeIfPresent(Bool.self, forKey: .showPrepTimer)) ?? nil) ?? true
         showCookTimer = ((try? c.decodeIfPresent(Bool.self, forKey: .showCookTimer)) ?? nil) ?? true
+        timerChain = (((try? c.decodeIfPresent([ChainedTimer].self, forKey: .timerChain)) ?? nil) ?? []).filter { $0.seconds > 0 }
     }
 
     var displayTitle: String {

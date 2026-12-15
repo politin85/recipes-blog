@@ -31,6 +31,9 @@ final class StepTimers {
         /// What the timer is for ("לישה · הכנה") and its step — shown in the floating bubbles.
         var name: String?
         var stepID: Int?
+        /// Chained timer to start when this one ends, and the sound to use for it.
+        var next: Chained?
+        var sound: String?
 
         var running: Bool { startedAt != nil }
 
@@ -39,6 +42,12 @@ final class StepTimers {
             let elapsed = pausedElapsed + (startedAt.map { now.timeIntervalSince($0) } ?? 0)
             return max(0, Double(total) - elapsed)
         }
+    }
+
+    struct Chained: Codable, Equatable {
+        var id: String
+        var total: Int
+        var name: String
     }
 
     private(set) var entries: [String: Entry] = [:] {
@@ -155,11 +164,13 @@ final class StepTimers {
         entries[id] ?? Entry(total: total)
     }
 
-    func toggle(_ id: String, total: Int, label: String, sound: String, stepID: Int? = nil) {
+    func toggle(_ id: String, total: Int, label: String, sound: String, stepID: Int? = nil, next: Chained? = nil) {
         var e = entry(id, total: total)
-        if e.name != label || e.stepID != stepID {
+        if e.name != label || e.stepID != stepID || e.next != next || e.sound != sound {
             e.name = label
             e.stepID = stepID
+            e.next = next
+            e.sound = sound
             entries[id] = e
         }
         if e.running {
@@ -201,7 +212,16 @@ final class StepTimers {
             // the app was suspended and the notification already rang.
             if let sound, Date().timeIntervalSince(deadline) < 2 { SoundPlayer.shared.play(sound) }
             onFinished?(id)
+            startChained(after: id)
         }
+    }
+
+    /// Starts the next timer of a chain (e.g. frying side 2) when its predecessor ends.
+    private func startChained(after id: String) {
+        guard let e = entries[id], let next = e.next else { return }
+        let n = entry(next.id, total: next.total)
+        guard !n.started, !n.done else { return }
+        toggle(next.id, total: next.total, label: next.name, sound: e.sound ?? "bell", stepID: e.stepID)
     }
 
     private func haltCountdown(_ id: String) {
@@ -312,6 +332,7 @@ final class StepTimers {
                 finished.generation += 1
                 entries[id] = finished
                 onFinished?(id)
+                startChained(after: id)
             case nil where e.alarmSeen && e.started && e.remaining(at: Date()) > 1.5:
                 // Cancelled from the Live Activity: back to the initial state.
                 entries[id] = Entry(total: e.total, generation: e.generation + 1, name: e.name, stepID: e.stepID)

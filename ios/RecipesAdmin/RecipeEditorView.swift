@@ -340,6 +340,7 @@ struct IngredientRow: View {
                 TextField("יחידה", text: $ingredient.unit).fieldBox().frame(width: 96)
                 TextField("הערה", text: $ingredient.note).fieldBox()
             }
+            TextField("כותרת קבוצה (לא חובה, למשל: זיגוג וניל)", text: $ingredient.section).fieldBox()
             if unmentioned {
                 Text("מצרך זה לא מוזכר בשום שלב").font(.rubik(11.5)).foregroundStyle(Color(hex: 0x8A6D00))
             }

@@ -31,6 +31,8 @@ struct IngredientDraft: Identifiable, Equatable {
     var amount = ""
     var unit = ""
     var note = ""
+    /// Group heading ("בצק", "זיגוג וניל"); optional.
+    var section = ""
 
     init() {}
 
@@ -41,6 +43,7 @@ struct IngredientDraft: Identifiable, Equatable {
         amount = ingredient.amount ?? ""
         unit = ingredient.unit ?? ""
         note = ingredient.note ?? ""
+        section = ingredient.section ?? ""
     }
 
     /// `(orig && typed === disp) ? orig : typed`
@@ -65,6 +68,8 @@ struct StepDraft: Identifiable, Equatable {
     var showPrepTimer = true
     var showCookTimer = true
     var imageURL = ""
+    /// Chained timers aren't editable here yet, but are kept on save.
+    var timerChain: [RecipeStep.ChainedTimer] = []
 
     init() {}
 
@@ -78,6 +83,7 @@ struct StepDraft: Identifiable, Equatable {
         showPrepTimer = step.showPrepTimer
         showCookTimer = step.showCookTimer
         imageURL = step.imageUrl ?? ""
+        timerChain = step.timerChain
     }
 }
 
@@ -137,6 +143,7 @@ struct RecipeDraft: Equatable {
                 "amount": Self.orNull(JSParse.float(ing.amount)),
                 "unit": Self.trimmedOrNull(ing.unit),
                 "note": Self.trimmedOrNull(ing.note),
+                "section": Self.trimmedOrNull(ing.section),
             ]
         }
 
@@ -153,6 +160,8 @@ struct RecipeDraft: Equatable {
                 "show_prep_timer": step.showPrepTimer,
                 "show_cook_timer": step.showCookTimer,
                 "image_url": Self.trimmedOrNull(step.imageURL),
+                "timer_chain": step.timerChain.isEmpty ? NSNull() as Any
+                    : step.timerChain.map { ["seconds": $0.seconds, "label": $0.label ?? ""] as [String: Any] },
             ]
         }
 

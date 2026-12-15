@@ -455,9 +455,26 @@ struct IngredientRows: View {
                 .padding(.bottom, 2)
             }
             ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
+                if let heading = sectionHeading(at: index) {
+                    Text(heading)
+                        .font(.rubik(14.5, .semibold))
+                        .foregroundStyle(Theme.terracotta)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, index == 0 ? 2 : 14)
+                        .padding(.bottom, 4)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Theme.sand).frame(height: 1) }
+                }
                 row(index, ingredient, base: base, isLast: index == recipe.ingredients.count - 1)
             }
         }
+    }
+
+    /// Like recipe.html: a heading when a row starts a new (non-empty) section.
+    private func sectionHeading(at index: Int) -> String? {
+        let sec = (recipe.ingredients[index].section ?? "").trimmed
+        guard !sec.isEmpty else { return nil }
+        let previous = recipe.ingredients[..<index].last { !($0.section ?? "").trimmed.isEmpty }?.section?.trimmed
+        return previous == sec ? nil : sec
     }
 
     private func row(_ index: Int, _ ingredient: RecipeIngredient, base: Double, isLast: Bool) -> some View {
