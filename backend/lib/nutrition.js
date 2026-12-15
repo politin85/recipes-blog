@@ -89,6 +89,10 @@ function readFood(food) {
     if (!n && key === 'calories') n = food.foodNutrients?.find(fn => fn.nutrientId === 2047 || fn.nutrientId === 2048);
     result[key] = n ? n.value : null;
   }
+  // Some Foundation foods (e.g. "Butter, stick, unsalted") have no energy value: derive it.
+  if (result.calories == null && result.fat_g != null && result.protein_g != null && result.carbs_g != null) {
+    result.calories = Math.round(9 * result.fat_g + 4 * result.protein_g + 4 * result.carbs_g);
+  }
   return result;
 }
 
@@ -115,10 +119,12 @@ function pickNutrients(usda, est) {
   for (const k of NUTRIENT_KEYS) e[k] = Number(est?.[k]) || 0;
   const candidates = (Array.isArray(usda) ? usda : [usda]).filter(Boolean);
   const dist = c => Math.abs(c.calories - e.calories) / Math.max(e.calories, 20)
-                  + Math.abs((c.sodium_mg ?? 0) - e.sodium_mg) / Math.max(e.sodium_mg, 200);
+                  + Math.abs((c.sodium_mg ?? 0) - e.sodium_mg) / Math.max(e.sodium_mg, 200)
+                  + Math.abs((c.fat_g ?? 0) - e.fat_g) / Math.max(e.fat_g, 10);
   const match = candidates
     .filter(c => c.calories != null &&
       !far(c.calories, e.calories, 40, 1.6) &&
+      !far(c.fat_g ?? 0, e.fat_g, 10, 1.6) &&
       !far(c.sodium_mg ?? 0, e.sodium_mg, 300, 3))
     .sort((a, b) => dist(a) - dist(b))[0];
   if (!match) return { values: e, source: 'estimate' };

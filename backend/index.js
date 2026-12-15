@@ -468,7 +468,7 @@ app.post('/api/admin/recipes/:id/calculate-nutrition', requireAdmin, async (req,
     );
 
     const result = await calculateNutrition({ ...recipe, ingredients, steps }, apiKey, usdaKey);
-    if (!result) return res.status(422).json({ error: 'לא ניתן לחשב — אין מצרכים' });
+    if (!result || !result.calories) return res.status(422).json({ error: 'לא ניתן לחשב — אין מצרכים' });
 
     await pool.query(
       `INSERT INTO nutrition
