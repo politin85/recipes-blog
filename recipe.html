@@ -750,6 +750,8 @@
     .ing-pct { width: 3.4em; text-align: left; font-size: .8rem; color: var(--olive); font-variant-numeric: tabular-nums; flex-shrink: 0; }
     .ing-cols { display: flex; gap: var(--space-3); font-size: .7rem; color: var(--ink-muted); padding: 0 var(--space-2) var(--space-1); margin: 0 -.5rem; }
     .ing-cols span:first-child { flex: 1; }
+    .ing-section { font-family: var(--font-display); font-size: .92rem; font-weight: 700; color: var(--terracotta); padding: var(--space-4) 0 var(--space-1); margin-top: var(--space-1); border-bottom: 1px solid var(--sand); }
+    .ing-section:first-child, .ing-cols + .ing-section { padding-top: var(--space-1); margin-top: 0; }
     .ing-cols span:nth-child(3) { width: 3.4em; text-align: left; }
     .tag { direction: rtl; }
 
@@ -1323,10 +1325,14 @@ function bakersPct(ing, base) {
 
 function ingredientListHtml() {
   const base = bakersBase();
+  let lastSection = '';
   const items = (recipe.ingredients || []).map((ing, i) => {
     const checked = progress.checked.includes(i);
     const amt = scaled(ing);
-    return `
+    const sec = (ing.section || '').trim();
+    const head = sec && sec !== lastSection ? `<li class="ing-section">${sec}</li>` : '';
+    if (sec) lastSection = sec;
+    return head + `
       <li class="ingredient-item${checked ? ' checked' : ''}" role="checkbox" aria-checked="${checked}" tabindex="0"
           onclick="toggleIngredient(${i})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleIngredient(${i})}">
         <span class="check-dot" aria-hidden="true"></span>
@@ -1386,6 +1392,13 @@ function cleanStepText(text) {
   return text.replace(/\s*\([^)]*(?:גרם|מ״ל|מ"ל|כף|כפית|ק״ג|ק"ג|ליטר|יחידות?|ס"מ|ס״מ|יח'|יח׳)[^)]*\)/g, '');
 }
 function stepTimerList(s) {
+  // Chained timers (e.g. side 1 → side 2): each starts automatically when the previous ends.
+  if (Array.isArray(s.timer_chain) && s.timer_chain.length) {
+    return s.timer_chain.map((c, k) => ({
+      tid: `${s.id}-c${k}`, total: c.seconds, label: c.label || '',
+      next: k + 1 < s.timer_chain.length ? `${s.id}-c${k + 1}` : null,
+    }));
+  }
   const hasPrep = s.prep_minutes > 0 && s.show_prep_timer !== false;
   const hasCook = s.cook_minutes > 0 && s.show_cook_timer !== false;
   const hasTimer = !hasPrep && !hasCook && s.timer_seconds > 0 && s.show_timer !== false;
@@ -1403,7 +1416,7 @@ function renderSteps() {
   const steps = recipe.steps || [];
   container.innerHTML = steps.map((s, i) => {
     stepOriginals[s.id] = cleanStepText(s.text);
-    stepTimerList(s).forEach(t => { const kind = t.label.replace(/^\S+\s/, ''); timerDefs[t.tid] = { total: t.total, label: `${s.title || 'שלב ' + s.step_order}${kind ? ' · ' + kind : ''}`, sid: s.id }; });
+    stepTimerList(s).forEach(t => { const kind = t.label.replace(/^\S+\s/, ''); timerDefs[t.tid] = { total: t.total, label: `${s.title || 'שלב ' + s.step_order}${kind ? ' · ' + kind : ''}`, sid: s.id, next: t.next || null }; });
     const mins = stepMinutes(s);
     return `
       <div class="step" id="step-${s.id}" data-idx="${i}" data-sid="${s.id}">
@@ -1490,12 +1503,12 @@ function highlightIngredients(text) {
       .map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
 
     result = result.replace(
-      new RegExp(`(^|${_ING_BOUNDARY})((?:${_ING_PREFIX_ALT})?)(${variants.join('|')})(${_ING_SUFFIX})(?=$|${_ING_BOUNDARY})`, 'g'),
+      new RegExp(`(^|${_ING_BOUNDARY})((?:${_ING_PREFIX_ALT})?)(${variants.join('|')})(${/\s/.test(displayName) ? '' : _ING_SUFFIX})(?=$|${_ING_BOUNDARY})`, 'g'),
       (_, p1, p2, _p3, p4) => {
         const ing = ings[counter.n] ?? ings[ings.length - 1];
         counter.n++;
         const amt = scaled(ing);
-        const amtStr = amt ? ` (${amt}${ing.unit ? ' ' + ing.unit : ''})` : '';
+        const amtStr = amt ? ` (${amt}${ing.unit ? ' ' + ing.unit : ''})` : (ing.unit ? ` (${ing.unit})` : '');
         return `${p1}${p2}<strong>${displayName}${p4}</strong><span class="step-amt">${amtStr}</span>`;
       }
     );
@@ -1540,7 +1553,8 @@ function markStepIngredientsDone(sid) {
       .sort((a, b) => b.length - a.length)
       .map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
     if (!variants.length) return;
-    const re = new RegExp(`(^|${_ING_BOUNDARY})(?:${_ING_PREFIX_ALT})?(?:${variants.join('|')})${_ING_SUFFIX}(?=$|${_ING_BOUNDARY})`);
+    const sfx = /\s/.test((ing.display_name || ing.name || '').trim()) ? '' : _ING_SUFFIX;
+    const re = new RegExp(`(^|${_ING_BOUNDARY})(?:${_ING_PREFIX_ALT})?(?:${variants.join('|')})${sfx}(?=$|${_ING_BOUNDARY})`);
     if (re.test(text) && !progress.checked.includes(idx)) progress.checked.push(idx);
   });
 }
@@ -1849,6 +1863,13 @@ function timerFollowUp(tid) {
 }
 function onTimerDone(tid) {
   const def = timerDefs[tid];
+  if (def.next && timerDefs[def.next] && !timers[def.next]) {
+    startTimer(def.next);
+    playBeep();
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    showToast(`⏰ ${def.label} הסתיים · ${timerDefs[def.next].label} התחיל`, 'לשלב', () => focusStep(def.sid), 8000);
+    return;
+  }
   const follow = timerFollowUp(tid);
   playBeep();
   if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
